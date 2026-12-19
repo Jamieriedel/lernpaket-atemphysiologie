@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2457d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Atem-Lernen">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Lernpaket Atemphysiologie</title>
+<meta name="claude:search" content="Interaktive Lern-App zur Atemphysiologie für die Weiterbildung außerklinische Intensivpflege. Lernzettel im Stil linierter Karteikarten mit Textmarker, Merkekästen und Skizzen, dazu Karteikarten-Sessions mit Antwort aufdecken, Gewusst/Nochmal und Leitner-Wiederholung. Mit Suche, Themenfiltern, Fortschritt, Druckansicht und Anki-Export.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0d0f13);--sf:light-dark(#ffffff,#171a20);--sf2:light-dark(#eef0f3,#20242c);--ink:light-dark(#12151b,#eceef2);--mut:light-dark(#646b78,#9198a5);--bd:light-dark(#e3e6eb,#2a2f38);--acc:light-dark(#2457d6,#6d97ff);--accs:light-dark(#e8eefc,#1c2747);--ok:#1f9d61;--no:#d9483b;--paper:light-dark(#fffdf6,#1b1e25);--rule:light-dark(#d5e3f1,#2b3546);--red:light-dark(#ec8a8a,#8e4848);--hl:light-dark(#ffef6b,#7d6d0c);--hlink:light-dark(#12151b,#fff8d4);--mk:light-dark(#e6f5e4,#18301f);--mkb:light-dark(#3f9a48,#58b864);--sh:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.08)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
+mark{background:linear-gradient(transparent 14%,var(--hl) 14%,var(--hl) 90%,transparent 90%);color:var(--hlink);padding:0 .12em;border-radius:3px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.97)}
+.pri{background:var(--acc);color:#fff}.sec{background:var(--sf2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--bd)}
+.top{padding-top:env(safe-area-inset-top)}
+.top .in{max-width:1240px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px}
+.search{flex:1;position:relative;max-width:460px;margin-left:auto}
+.search input{width:100%;min-height:42px;border-radius:12px;border:1px solid var(--bd);background:var(--sf);padding:0 12px 0 38px;font-size:16px}
+.search svg{position:absolute;left:12px;top:50%;translate:0 -50%;color:var(--mut)}
+.results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--sf);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);max-height:60vh;overflow:auto;display:none;padding:6px}
+.results.show{display:block}
+.results button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px}
+.results button:hover,.results button:focus-visible{background:var(--sf2)}
+.results b{display:block;font-size:14px}.results small{color:var(--mut);font-size:13px}
+.results .h{font-size:12px;font-weight:700;color:var(--mut);padding:8px 12px 4px}
+.icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--mut)}
+.icon:hover{background:var(--sf2);color:var(--ink)}
+.menu{position:absolute;right:16px;top:58px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);padding:6px;min-width:240px;display:none}
+.menu.show{display:block}
+.menu button{display:flex;width:100%;align-items:center;gap:10px;padding:0 12px;min-height:44px;border-radius:10px;text-align:left;font-weight:600;font-size:15px}
+.menu button:hover{background:var(--sf2)}.menu .danger{color:var(--no)}
+.menu hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
+@media(max-width:640px){.logo span{display:none}}
+</style>
+<div class="top">
+  <div class="in">
+    <div class="logo"><i>AT</i><span>Atemphysiologie</span></div>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Suchen in Zetteln und Karten" aria-label="Suche" autocomplete="off">
+      <div class="results" id="res"></div>
+    </div>
+    <button class="icon" id="menuBtn" aria-label="Mehr" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+    <div class="menu" id="menu">
+      <button id="mPrint">Lernzettel drucken</button>
+      <button id="mCsv">Karten für Anki exportieren</button>
+      <button id="mTheme">Hell / Dunkel wechseln</button>
+      <button id="mInstall">Als App auf den Homescreen</button>
+      <hr><button class="danger" id="mReset">Lernfortschritt zurücksetzen</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.hero{max-width:1240px;margin:0 auto;padding:22px 16px 8px}
+.blocks{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.blocks button{flex:none;padding:8px 14px;border-radius:99px;font-weight:700;font-size:14px;background:var(--sf);border:1px solid var(--bd);min-height:40px;color:var(--mut)}
+.blocks button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.blocks b{font-weight:800;margin-right:6px;opacity:.6}
+.blocks .sep{flex:none;width:1px;background:var(--bd);margin:6px 2px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-top:18px}
+.hero h1{margin:0;font-size:clamp(30px,5vw,48px);line-height:1.05;letter-spacing:-.025em;font-weight:800}
+.hero .meta{color:var(--mut);margin-top:8px;font-weight:500}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:12px 16px;min-width:110px}
+.stat b{display:block;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.stat span{font-size:13px;color:var(--mut);font-weight:600}
+.pbar{height:8px;border-radius:99px;background:var(--sf2);overflow:hidden;margin-top:18px}
+.pbar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .4s}
+@media(max-width:760px){.hgrid{grid-template-columns:1fr}}
+.views{display:flex;gap:4px;background:var(--sf2);padding:4px;border-radius:14px;width:max-content;margin-top:20px}
+.views button{min-height:40px;padding:0 18px;border-radius:10px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:8px}
+.views button[aria-selected=true]{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+@media(max-width:640px){
+  .views{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:30;box-shadow:var(--sh);background:var(--sf);border:1px solid var(--bd);margin:0}
+  .views button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+  body{padding-bottom:88px}
+}
+</style>
+<section class="hero">
+  <div class="blocks" id="blocks" role="tablist" aria-label="Kapitel"></div>
+  <div class="hgrid">
+    <div><h1 id="bTitle"></h1><div class="meta" id="bMeta"></div></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="pbar"><i id="pfill" style="width:0"></i></div>
+  <div class="views" role="tablist" aria-label="Ansicht">
+    <button role="tab" id="tabO" aria-selected="true">Übersicht</button>
+    <button role="tab" id="tabZ" aria-selected="false">Lernzettel</button>
+    <button role="tab" id="tabK" aria-selected="false">Karteikarten</button>
+  </div>
+</section>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--bd);background:var(--sf);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;color:var(--mut)}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.zl{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:start}
+.toc{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
+.toc .lbl{font-size:12px;font-weight:700;color:var(--mut);margin:0 0 6px 10px}
+.toc button{display:flex;gap:10px;align-items:center;text-align:left;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mut);min-height:40px}
+.toc button:hover{background:var(--sf2);color:var(--ink)}
+.toc button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.toc i{width:8px;height:8px;border-radius:50%;flex:none}
+.toc em{font-style:normal;font-size:12px;color:var(--mut);width:16px;flex:none}
+.stack{display:flex;flex-direction:column;gap:26px;max-width:780px}
+@media(max-width:900px){.zl{grid-template-columns:1fr}.toc{position:static;flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:6px}.toc .lbl{display:none}.toc button{flex:none;background:var(--sf);border:1px solid var(--bd)}}
+.z{background:var(--paper);border-radius:14px;box-shadow:var(--sh);overflow:hidden;scroll-margin-top:84px;break-inside:avoid}
+.z .strip{height:10px}
+.z .hd{display:flex;align-items:center;gap:10px;padding:14px 18px 6px 18px;flex-wrap:wrap}
+.z .num{font-size:12px;font-weight:800;color:var(--mut)}
+.z .tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+.z .pr{margin-left:auto;font-size:13px;font-weight:600;color:var(--mut)}
+.z .paper{position:relative;padding:4px 22px 20px 64px;background:repeating-linear-gradient(transparent 0 33px,var(--rule) 33px 34px);background-position:0 6px}
+.z .paper::before{content:"";position:absolute;left:50px;top:0;bottom:0;width:2px;background:var(--red)}
+.z h2{font:400 30px/34px "Patrick Hand",cursive;margin:0}
+.z ol{list-style:none;margin:0;padding:0;counter-reset:l}
+.z li{font:400 21px/34px "Patrick Hand",cursive;position:relative;counter-increment:l}
+.z li::before{content:counter(l);position:absolute;left:-52px;width:36px;text-align:right;font:600 12px/34px Manrope,sans-serif;color:var(--mut)}
+.merke{font:400 21px/30px "Patrick Hand",cursive;background:var(--mk);border:2px solid var(--mkb);border-radius:10px;padding:8px 14px;margin:12px 0 2px}
+.merke b{color:var(--mkb);font-weight:400}
+.add{font:700 11px/1 Manrope,sans-serif;color:var(--acc);background:var(--accs);border-radius:6px;padding:3px 6px;vertical-align:3px;margin-left:4px}
+.sk{color:var(--ink);margin:4px 0 6px}.sk svg{display:block;width:100%;height:auto;max-height:220px}
+.z .ft{display:flex;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid var(--bd);background:var(--sf);flex-wrap:wrap}
+.z .ft .btn{min-height:40px;font-size:14px}
+.warn{font-size:13px;font-weight:600;color:light-dark(#8a4b00,#f3b26b);background:light-dark(#fff1dd,#3a2812);padding:6px 10px;border-radius:8px}
+.empty{background:var(--sf);border:1px dashed var(--bd);border-radius:16px;padding:40px 24px;text-align:center;color:var(--mut);max-width:780px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+</style>
+<main>
+<style>
+#vO .due{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--ink);color:var(--bg);border-radius:20px;padding:20px 22px;margin-bottom:28px}
+#vO .due b{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+#vO .due p{margin:0;flex:1;min-width:200px;opacity:.8}
+#vO .due .btn{background:var(--bg);color:var(--ink)}
+.part{margin-bottom:30px}
+.part h2{font-size:22px;letter-spacing:-.02em;margin:0}
+.part .who{color:var(--mut);font-size:14px;font-weight:600;margin:2px 0 12px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.cc{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:8px;transition:transform .15s,box-shadow .15s}
+.cc:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.cc .t{display:flex;align-items:center;gap:8px}
+.cc .n{width:30px;height:30px;border-radius:9px;background:var(--sf2);display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.cc h3{margin:0;font-size:16px;line-height:1.25}
+.st{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;margin-left:auto;flex:none}
+.st.ok{background:light-dark(#e3f6ec,#123222);color:var(--ok)}.st.dr{background:light-dark(#fff1dd,#3a2812);color:light-dark(#8a4b00,#f3b26b)}.st.no{background:var(--sf2);color:var(--mut)}
+.cc .m{font-size:13px;color:var(--mut);font-weight:600}
+.cc .bar{height:5px;border-radius:99px;background:var(--sf2);overflow:hidden}.cc .bar i{display:block;height:100%;background:var(--ok)}
+.goals{max-width:780px;background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:20px 22px;margin-bottom:22px}
+.goals h3{margin:0 0 8px;font-size:15px}.goals ul{margin:0 0 10px;padding-left:20px}.goals li{margin:2px 0}
+.goals small{color:var(--mut);display:block}
+</style>
+<section id="vO"></section>
+<section id="vZ"></section>
+
+<style>
+#vK{display:none}
+.setup{max-width:680px;margin:0 auto;background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:24px;box-shadow:var(--sh)}
+.setup h2{margin:0 0 4px;font-size:24px;letter-spacing:-.02em}
+.setup p{margin:0 0 18px;color:var(--mut)}
+.setup .lbl{font-size:13px;font-weight:700;color:var(--mut);margin:16px 0 8px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mode{border:1.5px solid var(--bd);border-radius:14px;padding:12px;text-align:left;min-height:78px}
+.mode b{display:block;font-size:15px}.mode span{font-size:13px;color:var(--mut)}
+.mode[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.tog{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px;min-height:44px;padding:0 4px}
+.tog i{width:42px;height:26px;border-radius:99px;background:var(--bd);position:relative;transition:background .2s}
+.tog i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tog[aria-pressed=true] i{background:var(--acc)}.tog[aria-pressed=true] i::after{left:19px}
+.row .pri{margin-left:auto;min-width:200px}
+.boxes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+.boxes div{background:var(--sf2);border-radius:10px;padding:8px;text-align:center}
+.boxes b{display:block;font-size:18px}.boxes span{font-size:11px;color:var(--mut);font-weight:700}
+.sess{max-width:680px;margin:0 auto}
+.shd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.shd .track{flex:1;height:6px;border-radius:99px;background:var(--sf2);overflow:hidden}
+.shd .track i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.shd span{font-size:14px;font-weight:700;color:var(--mut);white-space:nowrap}
+.card{background:var(--paper);border-radius:20px;box-shadow:var(--sh);overflow:hidden;cursor:pointer;user-select:none}
+.card .strip{height:10px}
+.card .ctx{font-size:12px;font-weight:700;color:var(--mut);padding:12px 20px 0}
+.card .paper{position:relative;padding:8px 24px 22px 66px;background:repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px);min-height:150px}
+.card .paper::before{content:"";position:absolute;left:50px;top:0;bottom:0;width:2px;background:var(--red)}
+.card .qt{font:400 clamp(24px,4.6vw,30px)/36px "Patrick Hand",cursive}
+.card .ans{border-top:2px dashed var(--bd);margin-top:14px;padding-top:6px;font:400 clamp(21px,4vw,25px)/36px "Patrick Hand",cursive;white-space:pre-line;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.acts .btn{min-height:54px;font-size:16px}
+.acts .reveal{grid-column:1/-1}
+.no{background:light-dark(#fdecea,#3a1b18);color:var(--no)}
+.yes{background:var(--ok);color:#fff}
+.keys{text-align:center;color:var(--mut);font-size:13px;margin-top:12px}
+.keys kbd{font:600 12px Manrope;border:1px solid var(--bd);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--sf)}
+.done{text-align:center}
+.done .big{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1}
+@media(max-width:560px){.modes{grid-template-columns:1fr}.row .pri{width:100%;margin-left:0}.keys{display:none}}
+</style>
+<section id="vK"></section>
+
+<style>
+dialog{border:1px solid var(--bd);border-radius:18px;background:var(--sf);color:var(--ink);width:min(620px,94vw);padding:22px;box-shadow:var(--sh)}
+dialog::backdrop{background:rgba(10,12,16,.5);backdrop-filter:blur(3px)}
+dialog h3{margin:0 0 6px;font-size:20px}
+dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
+dialog textarea{width:100%;height:220px;font:13px/1.45 ui-monospace,monospace;border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
+dialog .dr{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:100px;translate:-50% 20px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.show{opacity:1;translate:-50% 0}
+@media print{
+  .top,.hero,.chips,.toc,#vK,#vO,.goals,.z .ft,dialog,.toast{display:none!important}
+  body{background:#fff;padding:0}main{padding:0;max-width:none}#vZ{display:block!important}
+  .zl{display:block}.stack{max-width:none;gap:0}
+  .z{box-shadow:none;border:1px solid #bbb;margin:0 0 8mm;break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<dialog id="dlg"><h3 id="dT"></h3><p id="dP"></p><textarea id="dX" readonly aria-label="Exporttext"></textarea><div class="dr" id="dR"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+</main>
+
+<script>
+{
+const TOPICS={grund:{n:"Grundlagen",c:"#2f6fd6"},atem:{n:"Atemwege & Befeuchtung",c:"#22a06b"},bronch:{n:"Bronchien & Alveolen",c:"#e8792b"},pleura:{n:"Pleura",c:"#8b55d9"},surf:{n:"Surfactant",c:"#e05592"},clear:{n:"Clearance & Sauerstoff",c:"#c9a01e"},mech:{n:"Atemmechanik",c:"#0f9bb0"},vol:{n:"Volumina & Lungenmechanik",c:"#5b5bd6"}};
+/* Inhalt: Zettel und Karten liegen zusammen. ==Text== = gelb markiert */
+const POOL=[
+  {id:"b1z1",title:"Grundbegriffe",topic:"grund",lines:["Respiration = gesamte Atmung","Respirationstrakt = alle Luftwege zwischen Außenluft und Alveolen","==Äußere Atmung== = Gasaustausch zwischen Alveolen und Lungenkapillaren durch Diffusion","==Innere Atmung== = Gasaustausch zwischen Blut und Gewebe sowie Zellatmung in den Mitochondrien"],
+   cards:[{id:"b1z1k1",q:"Was bedeutet Respiration?",a:"Die gesamte Atmung."},{id:"b1z1k2",q:"Was ist der Respirationstrakt?",a:"Alle Luftwege zwischen Außenluft und Alveolen."},{id:"b1z1k3",q:"Was ist die äußere Atmung?",a:"Gasaustausch zwischen Alveolen und Lungenkapillaren durch Diffusion."},{id:"b1z1k4",q:"Was ist die innere Atmung?",a:"Gasaustausch zwischen Blut und Gewebe sowie Zellatmung in den Mitochondrien."}]},
+  {id:"b1z2",title:"Drei Voraussetzungen",topic:"grund",sketch:"gas",lines:["==Ventilation== = Belüftung: Transport der Atemgase durch die Atemwege. Gestört z. B. durch Aspiration","==Diffusion== = Übertritt von O₂ aus der Alveole ins Blut und von CO₂ vom Blut in die Alveole. Gestört z. B. bei Pneumonie","==Perfusion== = Durchblutung. Gestört z. B. bei Lungenembolie","Fällt ein Faktor aus, ist der Gasaustausch gestört"],
+   cards:[{id:"b1z2k1",q:"Welche drei Voraussetzungen braucht der Gasaustausch?",a:"Ventilation, Diffusion, Perfusion.\nFällt ein Faktor aus, ist der Gasaustausch gestört."},{id:"b1z2k2",q:"Was ist Ventilation? Beispiel für eine Störung?",a:"Belüftung: Transport der Atemgase durch die Atemwege.\nGestört z. B. durch Aspiration."},{id:"b1z2k3",q:"Was ist Diffusion? Beispiel für eine Störung?",a:"Übertritt von O₂ aus der Alveole ins Blut und von CO₂ vom Blut in die Alveole.\nGestört z. B. bei Pneumonie."},{id:"b1z2k4",q:"Was ist Perfusion? Beispiel für eine Störung?",a:"Durchblutung.\nGestört z. B. bei Lungenembolie."}]},
+  {id:"b1z3",title:"Atemwege",topic:"atem",sketch:"airway",lines:["Die Grenze zwischen ==oberen== und ==unteren== Atemwegen bildet der Kehlkopf (Glottis)","==Oben:== Nase, Rachen (Naso-, Oro-, Laryngopharynx), Larynx","Nase: anwärmen, filtern, anfeuchten","Epiglottis verschließt beim Schlucken die Luftröhre","==Unten:== Trachea, Bronchien, Bronchiolen, Alveolen (Gasaustausch)","Trachea: Knorpelspangen, innen Flimmerepithel"],
+   cards:[{id:"b1z3k1",q:"Was bildet die Grenze zwischen oberen und unteren Atemwegen?",a:"Der Kehlkopf (Glottis)."},{id:"b1z3k2",q:"Was gehört zu den oberen Atemwegen?",a:"Nase, Rachen (Naso-, Oro-, Laryngopharynx), Larynx."},{id:"b1z3k3",q:"Was gehört zu den unteren Atemwegen?",a:"Trachea, Bronchien, Bronchiolen, Alveolen (Gasaustausch)."},{id:"b1z3k4",q:"Was macht die Epiglottis beim Schlucken?",a:"Sie verschließt die Luftröhre."},{id:"b1z3k5",q:"Wie ist die Trachea aufgebaut?",a:"Knorpelspangen, innen Flimmerepithel."}]},
+  {id:"b1z4",title:"Aufgaben der oberen Atemwege",topic:"atem",lines:["==Nase:== Anwärmen auf ca. 37 °C; Anfeuchten (nahezu 100 % rel. Feuchte); Filtern: Haare, Schleim, Flimmerepithel; Riechen","==Pharynx:== Kreuzung von Atem- und Speiseweg; Lymphatischer Rachenring (Immunabwehr); Schlucken","==Larynx:== Epiglottis: Schutz vor Aspiration; Hustenreflex; Stimmbildung (Stimmlippen); Erwachsene: engste Stelle = Glottis"],
+   merke:"Bei Intubation oder Trachealkanüle werden Nase und Rachen umgangen: keine Anwärmung, Befeuchtung und Filterung. Atemgasklimatisierung (HME-Filter oder aktive Befeuchtung) ist unverzichtbar",
+   cards:[{id:"b1z4k1",q:"Welche Aufgaben hat die Nase?",a:"Anwärmen auf ca. 37 °C\nAnfeuchten (nahezu 100 % rel. Feuchte)\nFiltern: Haare, Schleim, Flimmerepithel\nRiechen"},{id:"b1z4k2",q:"Welche Aufgaben hat der Pharynx?",a:"Kreuzung von Atem- und Speiseweg\nLymphatischer Rachenring (Immunabwehr)\nSchlucken"},{id:"b1z4k3",q:"Welche Aufgaben hat der Larynx?",a:"Epiglottis: Schutz vor Aspiration\nHustenreflex\nStimmbildung (Stimmlippen)"},{id:"b1z4k4",q:"Wo ist beim Erwachsenen die engste Stelle der Atemwege?",a:"Die Glottis."},{id:"b1z4k5",q:"Was fällt bei Intubation oder Trachealkanüle weg und was folgt daraus?",a:"Nase und Rachen werden umgangen: keine Anwärmung, Befeuchtung und Filterung.\nAtemgasklimatisierung (HME-Filter oder aktive Befeuchtung) ist unverzichtbar."}]},
+  {id:"b1z5",title:"HME-Filter (künstliche Nase)",topic:"atem",sketch:"hme",lines:["Heat and Moisture Exchange","Speichert Wärme und Feuchte der Ausatemluft und gibt sie bei der Einatmung zurück","Oft mit Bakterien-/Virenfilter kombiniert","Erhöht den Totraum und Widerstand; bei Sekret: Verlegungsgefahr","Wechsel: alle 24 Std. und bei Verschmutzung"],
+   cards:[{id:"b1z5k1",q:"Wofür steht HME?",a:"Heat and Moisture Exchange (künstliche Nase)."},{id:"b1z5k2",q:"Wie funktioniert ein HME-Filter?",a:"Speichert Wärme und Feuchte der Ausatemluft und gibt sie bei der Einatmung zurück.\nOft mit Bakterien-/Virenfilter kombiniert."},{id:"b1z5k3",q:"Welche Nachteile hat ein HME-Filter?",a:"Erhöht Totraum und Widerstand.\nBei Sekret: Verlegungsgefahr."},{id:"b1z5k4",q:"Wann wird der HME-Filter gewechselt?",a:"Alle 24 Std. und bei Verschmutzung."}]},
+  {id:"b1z6",title:"Aktiver Befeuchter",topic:"atem",open:"Prüfung offen",lines:["Wasserkammer + beheizter Schlauch erwärmen und befeuchten das Atemgas","Gut bei zähem Sekret, oft bei Kindern","Alarmanfällig: Kondenswasser in den Schläuchen","==NIE== zusammen mit HME-Filter","Filter saugt sich voll → hohe Drücke, Barotrauma"],
+   cards:[{id:"b1z6k1",q:"Wie funktioniert ein aktiver Befeuchter?",a:"Wasserkammer + beheizter Schlauch erwärmen und befeuchten das Atemgas."},{id:"b1z6k2",q:"Wann ist ein aktiver Befeuchter sinnvoll?",a:"Bei zähem Sekret, oft bei Kindern."},{id:"b1z6k3",q:"Warum ist der aktive Befeuchter alarmanfällig?",a:"Kondenswasser in den Schläuchen."},{id:"b1z6k4",q:"Warum nie aktiver Befeuchter zusammen mit HME-Filter?",a:"Filter saugt sich voll → hohe Drücke, Barotrauma."}]}
+  ,{id:"b1z7",title:"Beatmeter ALS-Patient: Woran verstirbt er?",topic:"grund",open:"Entwurf aus Transkript",lines:["Beatmung gut eingestellt + übrige Organe gesund: ==kein pauschaler atembedingter Grund== zu versterben","Überdruckbeatmung ist unnatürlich und kann die Lunge über Jahre schädigen","Folgen: Pneumonie, Beatmung stößt irgendwann an ihre Druckgrenzen","Ab diesem Punkt ist eine ==Azidose== (Übersäuerung) wahrscheinlich"],
+   cards:[{id:"b1z7k1",q:"Gibt es bei gut eingestellter Beatmung einen pauschalen atembedingten Grund, warum ein ALS-Patient verstirbt?",a:"Nein, wenn die Beatmung passt und die übrigen Organe gesund sind."},{id:"b1z7k2",q:"Warum kann langjährige Beatmung trotzdem zum Problem werden?",a:"Überdruckbeatmung kann die Lunge über Jahre schädigen.\nPneumonien, Beatmung stößt an Druckgrenzen."},{id:"b1z7k3",q:"Was ist wahrscheinlich, wenn die Beatmung an ihre Grenzen kommt?",a:"Eine Azidose (Übersäuerung)."}]},
+  {id:"b1z8",title:"Bronchialbaum",topic:"bronch",sketch:"bronch",open:"Entwurf aus Transkript",lines:["==Trachea:== ca. 10–12 cm, 16–20 hufeisenförmige Knorpelspangen, Hinterwand ohne Knorpel grenzt an die Speiseröhre","Teilung (Bifurkation) auf Höhe BWK 4–5 in rechten und linken ==Hauptbronchus==","==Rechter Hauptbronchus:== steiler, kürzer, weiter → Aspirationen und zu tief liegende Tuben landen meist rechts","==Rechts 3 Lappen==, 10 Segmente · ==links 2 Lappen==, 9 Segmente (Lingula statt Mittellappen, Platz fürs Herz)","Ca. 23 Aufzweigungen: Hauptbronchus → Lappenbronchus → Segmentbronchus → Bronchiolen (< 1 mm, ohne Knorpel) → Alveolen","Leitende Atemwege ohne Gasaustausch = ==anatomischer Totraum=="],
+   merke:"Nach Intubation, Kanülen- oder Tubuswechsel immer beide Lungenseiten abhören. Tubus zu tief = meist rechts, links kommt dann nichts an",
+   cards:[{id:"b1z8k1",q:"Warum landen Aspirationen meist in der rechten Lunge?",a:"Der rechte Hauptbronchus ist steiler, kürzer und weiter."},{id:"b1z8k2",q:"Wo liegt ein zu tief eingeführter Tubus meistens?",a:"Im rechten Hauptbronchus.\nDeshalb nach Intubation, Kanülen- oder Tubuswechsel immer beide Seiten abhören."},{id:"b1z8k3",q:"Wie viele Lungenlappen gibt es rechts und links? Warum?",a:"Rechts 3 Lappen (10 Segmente), links 2 Lappen (9 Segmente, Lingula statt Mittellappen).\nLinks braucht das Herz Platz."},{id:"b1z8k4",q:"Wie verzweigt sich der Bronchialbaum?",a:"Ca. 23 Aufzweigungen: Hauptbronchus → Lappenbronchus → Segmentbronchus → Bronchiolen (< 1 mm, ohne Knorpel) → Alveolen."},{id:"b1z8k6",q:"Wie ist die Trachea aufgebaut und wo teilt sie sich?",a:"Ca. 10–12 cm, 16–20 hufeisenförmige Knorpelspangen, Hinterwand ohne Knorpel.\nBifurkation auf Höhe BWK 4–5."},{id:"b1z8k5",q:"Was ist der anatomische Totraum?",a:"Die leitenden Atemwege, in denen kein Gasaustausch stattfindet."}]},
+  {id:"b1z9",title:"Alveolen",topic:"bronch",sketch:"alv",open:"Entwurf aus Transkript",lines:["==Azinus== = letzte Bronchiole + ihre Alveolen","Ca. ==300 Mio. Alveolen==, ==80–140 m²== Austauschfläche","Blut-Luft-Schranke nur ca. ==0,5 µm==: Alveolar- und Kapillarwand je eine Zellschicht","Zum Vergleich: Trachea ca. 2 cm Durchmesser","==Typ-1-Pneumozyten:== flach, ca. 95 % der Oberfläche, Gasaustausch","==Typ-2-Pneumozyten:== bilden Surfactant, ersetzen geschädigte Typ-1-Zellen","==Makrophagen:== Fresszellen für Staub und Erreger"],
+   merke:"Riesige Fläche + hauchdünne Wand = ideale Bedingungen für die Diffusion",
+   cards:[{id:"b1z9k1",q:"Was ist ein Azinus?",a:"Die letzte Bronchiole zusammen mit ihren Alveolen."},{id:"b1z9k2",q:"Wie viele Alveolen und wie viel Austauschfläche hat ein Erwachsener?",a:"Ca. 300 Millionen Alveolen, 80–140 m²."},{id:"b1z9k3",q:"Wie dick ist die Blut-Luft-Schranke?",a:"Ca. 0,5 µm, eine einzige Zellschicht."},{id:"b1z9k4",q:"Welche Zellen gibt es in der Alveole und was machen sie?",a:"Typ-1-Pneumozyten: Gasaustausch\nTyp-2-Pneumozyten: bilden Surfactant, ersetzen Typ-1-Zellen\nMakrophagen: fressen Staub und Erreger"}]},
+  {id:"b1z10",title:"Inhalation",topic:"bronch",open:"Entwurf aus Transkript",lines:["==Ultraschallvernebler:== kleinste Tröpfchen, erreichen meist bis zu den ==Bronchiolen==","Alveolen erreichen sie nur in sehr kleiner Menge","==Kochtopf-Inhalation:== wirkt vor allem auf die oberen Atemwege","Wirkung hängt auch davon ab, wie gut der Patient mitmacht"],
+   cards:[{id:"b1z10k1",q:"Wie tief kommen die Tröpfchen eines Ultraschallverneblers?",a:"Meist bis zu den Bronchiolen.\nIn die Alveolen nur sehr wenig."},{id:"b1z10k2",q:"Wo wirkt die Inhalation über dem Kochtopf?",a:"Vor allem in den oberen Atemwegen."}]},
+  {id:"b1z11",title:"Pleura",topic:"pleura",sketch:"pleura",open:"Entwurf aus Transkript",lines:["==Pleura visceralis== (Lungenfell): liegt direkt auf der Lunge","==Pleura parietalis== (Rippenfell): kleidet die Brustwand aus","Dazwischen der Pleuraspalt mit ==5–10 ml Flüssigkeit==","Flüssigkeit: Blätter gleiten ohne Reibung aneinander","==Unterdruck== im Spalt hält die Lunge an der Brustwand"],
+   cards:[{id:"b1z11k1",q:"Welche zwei Pleurablätter gibt es?",a:"Pleura visceralis (Lungenfell): direkt auf der Lunge\nPleura parietalis (Rippenfell): kleidet die Brustwand aus"},{id:"b1z11k2",q:"Wie viel Flüssigkeit ist normal im Pleuraspalt und wozu?",a:"5–10 ml.\nDamit die Blätter ohne Reibung gleiten."},{id:"b1z11k3",q:"Was hält die Lunge an der Brustwand?",a:"Der Unterdruck im Pleuraspalt."}]},
+  {id:"b1z12",title:"Pleuraerguss und Pneumothorax",topic:"pleura",open:"Entwurf aus Transkript",lines:["==Pleuraerguss== = zu viel Flüssigkeit im Pleuraspalt","Therapie je nach Beschwerden: punktieren oder Grunderkrankung behandeln (z. B. Furosemid/Lasix)","==Pneumothorax== = Luft im Pleuraspalt → Unterdruck weg, Lunge kollabiert","Ursache z. B. Verletzung der Brustwand","==Spannungspneumothorax:== Luft kommt rein, aber nicht mehr raus → Druck steigt → lebensbedrohlich, sofort handeln [Zusatz]","Therapie: ==Thoraxdrainage=="],
+   cards:[{id:"b1z12k1",q:"Was ist ein Pleuraerguss und wie wird er behandelt?",a:"Zu viel Flüssigkeit im Pleuraspalt.\nJe nach Beschwerden punktieren oder Grunderkrankung behandeln (z. B. Furosemid/Lasix)."},{id:"b1z12k2",q:"Was passiert beim Pneumothorax?",a:"Luft gelangt in den Pleuraspalt, der Unterdruck geht verloren, die Lunge kollabiert."},{id:"b1z12k3",q:"Was ist ein Spannungspneumothorax?",a:"Luft kommt rein, aber nicht mehr raus. Der Druck steigt.\nLebensbedrohlich, sofort handeln."},{id:"b1z12k4",q:"Wie wird ein Pneumothorax behandelt?",a:"Mit einer Thoraxdrainage."}]},
+  {id:"b1z13",title:"Surfactant",topic:"surf",open:"Entwurf aus Transkript",lines:["Surface Active Agent = oberflächenaktive Substanz","Aus ==Phospholipiden (ca. 90 %) und Proteinen==, gebildet von Typ-2-Pneumozyten","Kleidet die Alveolen innen als dünner Film aus","==Senkt die Oberflächenspannung== → Alveolen fallen nicht zusammen","Ausatmung: Alveole wird kleiner, Film dichter → Spannung sinkt stärker → kleine Alveolen kollabieren nicht","Bild: Seife im Wasser → Blasen bleiben stabil"],
+   merke:"Surfactant hält die Lunge offen (Oberflächenspannung), trocken (regelt den Flüssigkeitsaustausch) und sauber (unterstützt die mukoziliäre Clearance)",
+   cards:[{id:"b1z13k1",q:"Wofür steht Surfactant und woraus besteht es?",a:"Surface Active Agent = oberflächenaktive Substanz.\nPhospholipide und Proteine, gebildet von Typ-2-Pneumozyten."},{id:"b1z13k2",q:"Wie verhindert Surfactant den Alveolenkollaps?",a:"Es senkt die Oberflächenspannung (wie Seife bei Blasen)."},{id:"b1z13k3",q:"Welche drei Aufgaben hat Surfactant?",a:"Lunge offen halten (Oberflächenspannung)\ntrocken halten (Flüssigkeitsaustausch)\nsauber halten (unterstützt Clearance)"}]},
+  {id:"b1z14",title:"Surfactant-Mangel",topic:"surf",open:"Entwurf aus Transkript",lines:["==Frühgeborene:== Lunge bildet noch kein Surfactant → Atemnotsyndrom","Therapie: Surfactant geben; vor der Geburt Medikamente an die Mutter zur Lungenreifung (Kortison) [Zusatz]","==Erwachsene: ARDS== (Acute Respiratory Distress Syndrome) = akutes Lungenversagen","Z. B. nach schwerer Pneumonie (Corona, Influenza): Gewebe so geschädigt, dass kaum Surfactant gebildet wird","Geschädigter Surfactant: Sog zwischen Kapillare und Alveole steigt von ca. 3–4 auf ca. 30 cmH₂O → Flüssigkeit wird in die Alveole gesaugt","Folgen: Lungenödem, Atelektasen, schwere Hypoxie → oft ECMO erwogen","==Ertrinkungsunfall:== Wasser wäscht Surfactant aus"],
+   cards:[{id:"b1z14k1",q:"Was passiert bei Frühgeborenen mit Surfactant-Mangel und was hilft?",a:"Atemnotsyndrom.\nSurfactant geben; vor der Geburt Medikamente an die Mutter zur Lungenreifung."},{id:"b1z14k2",q:"Was ist ARDS?",a:"Acute Respiratory Distress Syndrome = akutes Lungenversagen.\nZ. B. nach schwerer Pneumonie (Corona, Influenza)."},{id:"b1z14k3",q:"Welche Folgen hat ARDS?",a:"Lungenödem, Atelektasen, schwere Hypoxie.\nBeatmung reicht oft nicht, ECMO wird erwogen."},{id:"b1z14k4",q:"Warum fehlt nach einem Ertrinkungsunfall Surfactant?",a:"Das Wasser wäscht ihn aus der Lunge."}]},
+  {id:"b1z15",title:"Mukoziliäre Clearance",topic:"clear",open:"Entwurf aus Transkript",lines:["Muko = Schleim, ziliär = Flimmerhärchen, Clearance = Reinigung","==Flimmerepithel== in Nase, Trachea und Bronchien befördert Schleim mit Staub und Erregern nach außen","Zilien schlagen ca. ==1000-mal/min== Richtung Rachen; ca. 10–100 ml Sekret pro Tag (95 % Wasser)","==Gelschicht== (oben, zäh): Partikel bleiben haften · ==Solschicht== (unten, flüssig): darin schlagen die Zilien","Zu wenig Flüssigkeit in der Solschicht → Zilien schlagen nicht → Sekret bleibt liegen","==Verschlechtert:== schlechte Atemgasklimatisierung, Rauchen (zerstört Flimmerzellen), Atropin (Anticholinergika), Betablocker, Erreger (z. B. Pseudomonas, Pneumokokken), hohe O₂-Konzentration, Entzündungsmediatoren, Flüssigkeitsmangel, Immobilität","==Verbessert:== Inhalation (NaCl 0,9 % oder hyperton), genug trinken, Mobilisation, Atemtherapie, β₂-Sympathomimetika (z. B. Salbutamol), Theophyllin, Glukokortikoide"],
+   cards:[{id:"b1z15k1",q:"Was bedeutet mukoziliäre Clearance?",a:"Reinigung der Atemwege: Flimmerhärchen befördern Schleim mit Staub und Erregern nach außen."},{id:"b1z15k2",q:"Was braucht die mukoziliäre Clearance, um zu funktionieren?",a:"Ausreichend Feuchtigkeit in den Atemwegen."},{id:"b1z15k5",q:"Was sind Gel- und Solschicht?",a:"Gelschicht (oben, zäh): Partikel und Erreger bleiben haften.\nSolschicht (unten, flüssig): darin schlagen die Zilien."},{id:"b1z15k3",q:"Was verschlechtert die Clearance?",a:"Schlechte Atemgasklimatisierung, Rauchen, Atropin, Betablocker, Erreger, hohe O₂-Konzentration, Entzündungsmediatoren, Flüssigkeitsmangel, Immobilität."},{id:"b1z15k4",q:"Was verbessert die Clearance?",a:"Inhalation (NaCl 0,9 % oder hyperton), genug trinken, Mobilisation, Atemtherapie, β₂-Sympathomimetika (z. B. Salbutamol), Theophyllin, Glukokortikoide."}]},
+  {id:"b1z16",title:"Hoher Sauerstoff",topic:"clear",open:"Entwurf aus Transkript",lines:["Langfristig ==80–100 % O₂== schadet","Grund 1: ==Sauerstoffradikale== (oxidativer Stress) schädigen die Zellen im Atemtrakt → Entzündung","Kurz aufdrehen ist kein Problem, die Dauer ist das Problem","Grund 2: O₂ ohne Befeuchtung ==trocknet aus== → Clearance schlechter"],
+   cards:[{id:"b1z16k1",q:"Warum schadet dauerhaft hoher Sauerstoff (80–100 %)?",a:"Sauerstoffradikale (oxidativer Stress) schädigen die Zellen im Atemtrakt → Entzündung."},{id:"b1z16k2",q:"Warum ist unbefeuchteter Sauerstoff ein Problem?",a:"Er trocknet die Atemwege aus, die Clearance wird schlechter."}]},
+  {id:"b1z17",title:"Praxis: Befeuchtung und Sekret",topic:"clear",open:"Entwurf aus Transkript",lines:["Die Lunge braucht feuchte, erwärmte Atemluft","Bei Kanüle oder Tubus: ==HME oder aktive Befeuchtung== einbauen","==Sekretkonsistenz== beobachten: flüssig und gut abhustbar oder zäh?","Bei zähem Sekret: Inhalation, Mobilisation oder Atemtherapie erwägen"],
+   cards:[{id:"b1z17k1",q:"Was gehört bei Patienten mit Kanüle oder Tubus immer dazu?",a:"Atemgasklimatisierung: HME oder aktive Befeuchtung.\nSekretkonsistenz beobachten."},{id:"b1z17k2",q:"Was tun bei zähem Sekret?",a:"Inhalation, Mobilisation oder Atemtherapie erwägen."}]}
+  ,{id:"b3z1",title:"Einatmung und Ausatmung",topic:"mech",sketch:"breath",open:"Entwurf aus Folie + Transkript",lines:["==Einatmung ist aktiv:== Zwerchfell kontrahiert und senkt sich, äußere Zwischenrippenmuskeln heben die Rippen → Thorax wird größer","Über den Pleuraspalt folgt die Lunge der Brustwand","Druck in den Alveolen sinkt unter den Außendruck → Luft strömt ein (==Unterdruck==)","==Ausatmung ist in Ruhe passiv:== Zwerchfell erschlafft und steigt, elastische Fasern ziehen die Lunge zusammen → Druck steigt → Luft strömt aus"],
+   merke:"Normale Atmung = Unterdruck. Maschinelle Beatmung = Überdruck: Luft wird von außen hineingedrückt. Das unterscheidet sich massiv von der physiologischen Atmung",
+   cards:[{id:"b3z1k1",q:"Was passiert bei der Einatmung?",a:"Zwerchfell kontrahiert und senkt sich, äußere Zwischenrippenmuskeln heben die Rippen.\nThorax wird größer, Lunge folgt über den Pleuraspalt.\nDruck in den Alveolen sinkt → Luft strömt ein."},{id:"b3z1k2",q:"Warum ist die Ausatmung in Ruhe passiv?",a:"Zwerchfell erschlafft, elastische Rückstellkräfte ziehen die Lunge zusammen.\nDruck steigt → Luft strömt aus."},{id:"b3z1k3",q:"Was ist der Hauptunterschied zwischen normaler Atmung und maschineller Beatmung?",a:"Atmung: Unterdruck (Luft wird eingesogen).\nBeatmung: Überdruck (Luft wird hineingedrückt)."}]},
+  {id:"b3z2",title:"Atem- und Atemhilfsmuskulatur",topic:"mech",open:"Entwurf aus Folie + Transkript",lines:["==In Ruhe:== Zwerchfell (Hauptatemmuskel) + äußere Zwischenrippenmuskeln (Mm. intercostales externi)","==Hilfsmuskeln Einatmung:== M. sternocleidomastoideus, Mm. scaleni, M. pectoralis (bei aufgestützten Armen)","==Hilfsmuskeln Ausatmung:== innere Zwischenrippenmuskeln (Mm. intercostales interni), Bauchmuskulatur (wichtig beim Husten)","Hilfsmuskeln springen ein, wenn das Zwerchfell allein nicht reicht, z. B. Asthmaanfall, COPD","==Kutschersitz, Torwartstellung:== fixieren den Schultergürtel und entlasten die Atmung"],
+   cards:[{id:"b3z2k1",q:"Welche Muskeln arbeiten bei der Ruheatmung?",a:"Zwerchfell (Hauptatemmuskel) und äußere Zwischenrippenmuskeln.\nAusatmung in Ruhe passiv."},{id:"b3z2k2",q:"Welche Atemhilfsmuskeln unterstützen die Einatmung?",a:"M. sternocleidomastoideus, Mm. scaleni, M. pectoralis (bei aufgestützten Armen)."},{id:"b3z2k3",q:"Welche Muskeln helfen bei der Ausatmung und beim Husten?",a:"Innere Zwischenrippenmuskeln und Bauchmuskulatur."},{id:"b3z2k4",q:"Welche Positionen erleichtern die Atmung und warum?",a:"Kutschersitz, Torwartstellung: Sie fixieren den Schultergürtel, die Hilfsmuskeln können besser arbeiten."}]},
+  {id:"b3z3",title:"Erhöhte Atemarbeit erkennen",topic:"mech",open:"Entwurf aus Folie + Transkript",lines:["==Einziehungen:== interkostal, subkostal, jugulär. Bei Kindern gut sichtbar, bei Adipositas schwer","==Nasenflügeln:== bei Säuglingen bis ca. 12 Monate","==Paradoxe Atmung:== bei Einatmung ziehen sich Brustkorb und Bauch ein, bei Ausatmung wölbt sich alles nach außen","Außerdem beobachten: Hautfarbe (Zyanose), Atemgeräusche (Giemen, Stridor), Frequenz, Rhythmus, Tiefe"],
+   merke:"Patienten, die sich nicht mitteilen können: Atmung in Ruhe beobachten. Auch ein ungutes Bauchgefühl ist ein Alarmsignal",
+   cards:[{id:"b3z3k1",q:"Woran erkennst du, dass die Atemhilfsmuskulatur mitarbeitet?",a:"Einziehungen (interkostal, subkostal, jugulär), Nasenflügeln bei Säuglingen, paradoxe Atmung."},{id:"b3z3k2",q:"Was ist paradoxe Atmung?",a:"Bei der Einatmung ziehen sich Brustkorb und Bauch ein, bei der Ausatmung wölbt sich alles nach außen. Normal ist es umgekehrt."},{id:"b3z3k3",q:"Bis zu welchem Alter sieht man Nasenflügeln als Zeichen von Atemnot?",a:"Bei Säuglingen, bis ca. 12 Monate."}]},
+  {id:"b3z4",title:"Druckverhältnisse",topic:"mech",open:"Entwurf aus Folie + Transkript",lines:["==Pleuraspalt:== ca. 756 mmHg, Alveolen 760 mmHg → Druckdifferenz ca. 4 mmHg (==transpulmonaler Druck==) hält die Lunge entfaltet","Steigt der Druck im Pleuraspalt über den Alveolardruck (z. B. schwere Brustwand, Muskelrelaxation) → ==Atelektasen==","==In Ruhe:== nur kleine Schwankungen, ca. −3 bis +3 mmHg","==Maximal:== ca. −80 mmHg (Einatmen) bis +100 mmHg (Pressen)","==Beatmung:== PEEP ca. 5–7 mbar, 14 mbar moderat, 30 mbar sehr hoch","Einheiten: 1 mmHg ≈ 1,36 cmH₂O · 1 cmH₂O ≈ 1 mbar"],
+   cards:[{id:"b3z4k1",q:"Was hält die Lunge an der Brustwand entfaltet?",a:"Der Unterdruck im Pleuraspalt: transpulmonaler Druck ca. 4 mmHg (Alveole 760, Pleuraspalt ca. 756 mmHg)."},{id:"b3z4k2",q:"Was passiert, wenn der Druck im Pleuraspalt über den Alveolardruck steigt?",a:"Alveolen fallen zusammen → Atelektasen (z. B. schwere Brustwand, Muskelrelaxation)."},{id:"b3z4k3",q:"Welche Beatmungsdrücke sind niedrig, moderat, sehr hoch?",a:"PEEP ca. 5–7 mbar, 14 mbar moderat, 30 mbar sehr hoch."},{id:"b3z4k4",q:"Wie rechnest du mmHg, cmH₂O und mbar um?",a:"1 mmHg ≈ 1,36 cmH₂O\n1 cmH₂O ≈ 1 mbar"}]},
+  {id:"b3z5",title:"Lungenvolumina",topic:"vol",sketch:"spiro",open:"Entwurf aus Folie + Transkript",lines:["==Atemzugvolumen (AZV):== normaler Atemzug, ca. 0,5 l","==Inspiratorisches Reservevolumen (IRV):== zusätzlich einatembar, ca. 2,5–3 l","==Exspiratorisches Reservevolumen (ERV):== zusätzlich ausatembar, ca. 1–1,5 l","==Residualvolumen (RV):== bleibt immer in der Lunge, ca. 1,2–1,5 l, hält die Alveolen offen","RV ist nicht ausatembar → mit Spirometrie nicht messbar"],
+   cards:[{id:"b3z5k1",q:"Wie groß ist das Atemzugvolumen eines Erwachsenen?",a:"Ca. 0,5 l (500 ml)."},{id:"b3z5k2",q:"Was sind IRV und ERV?",a:"IRV: zusätzlich einatembar nach normaler Einatmung, ca. 2,5–3 l\nERV: zusätzlich ausatembar nach normaler Ausatmung, ca. 1–1,5 l"},{id:"b3z5k3",q:"Was ist das Residualvolumen und wofür ist es wichtig?",a:"Bleibt auch nach maximaler Ausatmung in der Lunge (ca. 1,2–1,5 l).\nHält die Alveolen offen. Mit Spirometrie nicht messbar."}]},
+  {id:"b3z6",title:"Lungenkapazitäten",topic:"vol",open:"Entwurf aus Folie + Transkript",lines:["==Vitalkapazität (VC)== = IRV + AZV + ERV, ca. 4,5–5 l: alles Mobilisierbare","==Totalkapazität (TLC)== = VC + RV, ca. 5–6 l: alles, was maximal in die Lunge passt","==Funktionelle Residualkapazität (FRC)== = RV + ERV, ca. 2,5–3 l: bleibt nach ruhiger Ausatmung in der Lunge","FRC = ==O₂-Vorrat==: aus ihr diffundiert O₂ ins Blut, die Atmung mischt sie ständig neu an","==FRC ↑:== Überblähung (COPD, Emphysem) · ==FRC ↓:== restriktive Störungen, Rückenlage, Adipositas, Narkose"],
+   merke:"PEEP erhöht die FRC wieder. Die FRC ist zentral in der Beatmungsmedizin",
+   cards:[{id:"b3z6k1",q:"Woraus setzt sich die Vitalkapazität zusammen?",a:"IRV + AZV + ERV, ca. 4,5–5 l. Alles, was man mobilisieren kann."},{id:"b3z6k2",q:"Was ist die Totalkapazität?",a:"VC + RV, ca. 5–6 l. Alles, was maximal in die Lunge passt."},{id:"b3z6k3",q:"Was ist die FRC und warum ist sie so wichtig?",a:"RV + ERV, ca. 2,5–3 l. Bleibt nach ruhiger Ausatmung in der Lunge.\nIst der O₂-Vorrat für die Diffusion ins Blut."},{id:"b3z6k4",q:"Wann ist die FRC erhöht, wann erniedrigt? Was hebt sie an?",a:"↑ bei Überblähung (COPD, Emphysem)\n↓ bei restriktiven Störungen, Rückenlage, Adipositas, Narkose\nPEEP erhöht die FRC."}]},
+  {id:"b3z7",title:"Atemzugvolumen bei Beatmung",topic:"vol",open:"Entwurf aus Folie + Transkript",lines:["Richtwert ==6–7 ml/kg ideales Körpergewicht (IKG)==","Faustformel: ==IKG ≈ Körpergröße in cm − 100== (1,75 m → ca. 75 kg)","Immer IKG, nicht das echte Gewicht: Die Lunge eines adipösen Menschen ist nicht größer","Beispiele: 50 kg IKG → ca. 300 ml · 100 kg IKG → ca. 600 ml","Zu klein (z. B. 200 ml) oder zu groß (z. B. 1000 ml → Hyperventilation): anpassen"],
+   cards:[{id:"b3z7k1",q:"Welches Atemzugvolumen ist bei Beatmung der Richtwert?",a:"6–7 ml pro kg idealem Körpergewicht."},{id:"b3z7k2",q:"Wie schätzt du das ideale Körpergewicht ab?",a:"Körpergröße in cm − 100.\nBeispiel: 1,75 m → ca. 75 kg."},{id:"b3z7k3",q:"Warum rechnet man mit dem idealen und nicht mit dem echten Körpergewicht?",a:"Die Lunge eines adipösen Menschen ist nicht größer als die eines schlanken Menschen gleicher Größe."}]},
+  {id:"b3z8",title:"Compliance",topic:"vol",open:"Entwurf aus Folie + Transkript",lines:["Compliance = ==Dehnbarkeit== von Lunge und Thorax","C = Volumenänderung / Druckänderung (ΔV/ΔP), normal ca. ==100 ml/mbar==, am Beatmungsgerät ablesbar","==Niedrig (steife Lunge):== Fibrose, Lungenödem, ARDS, Pneumonie, Atelektasen, Pneumothorax, Pleuraerguss, Trichterbrust, Adipositas → mehr Druck für dasselbe Volumen","==Hoch (schlaffe Lunge):== Lungenemphysem, höheres Alter (elastische Fasern gehen verloren) → wenig Druck reicht","Überblähung im Röntgen: tiefe, flache Zwerchfelle, waagerechte Rippen. Von außen: ==Fassthorax== (COPD)"],
+   cards:[{id:"b3z8k1",q:"Was ist Compliance und wie berechnet man sie?",a:"Dehnbarkeit von Lunge und Thorax.\nC = ΔV / ΔP, normal ca. 100 ml/mbar."},{id:"b3z8k2",q:"Wann ist die Compliance erniedrigt?",a:"Steife Lunge: Fibrose, Lungenödem, ARDS, Pneumonie, Atelektasen, Pneumothorax, Pleuraerguss, Thoraxdeformität, Adipositas."},{id:"b3z8k3",q:"Wann ist die Compliance erhöht?",a:"Schlaffe Lunge: Lungenemphysem, höheres Alter."},{id:"b3z8k4",q:"Woran erkennt man eine überblähte Lunge?",a:"Röntgen: tiefe, flache Zwerchfelle, waagerechte Rippen, weite Zwischenrippenräume.\nVon außen: Fassthorax."}]},
+  {id:"b3z9",title:"Resistance",topic:"vol",open:"Entwurf aus Folie + Transkript",lines:["Resistance = ==Atemwegswiderstand== gegen den Luftstrom","==Radius halbiert → Widerstand 16-fach== (Hagen-Poiseuille: R ~ 1/r⁴)","Schon kleine Verengungen erhöhen den Widerstand enorm","==Ursachen:== Asthma, COPD, Emphysem, Sekret, Schleimhautschwellung, Bronchospasmus","==Apparativ:== abgeknickter oder verlegter Tubus bzw. Trachealkanüle, ==verstopfter HME-Filter=="],
+   cards:[{id:"b3z9k1",q:"Was passiert mit dem Atemwegswiderstand, wenn sich der Radius halbiert?",a:"Er steigt um das 16-Fache (R ~ 1/r⁴)."},{id:"b3z9k2",q:"Welche Ursachen erhöhen die Resistance?",a:"Asthma, COPD, Emphysem, Sekret, Schleimhautschwellung, Bronchospasmus.\nApparativ: abgeknickter/verlegter Tubus oder Kanüle, verstopfter HME-Filter."}]},
+  {id:"b3z10",title:"Totraum",topic:"vol",open:"Entwurf aus Folie + Transkript",lines:["Totraum = belüftet, aber ==kein Gasaustausch==","==Anatomisch:== Nasen-Rachen-Raum, Trachea, Bronchien, ca. 150–200 ml (ca. 2 ml/kg)","==Alveolär:== Alveolen belüftet, aber nicht durchblutet, z. B. Lungenembolie","==Apparativ:== alles zwischen Y-Stück und Patient: HME-Filter, Gänsegurgel, Schlauchteile","Totraumquotient VD/VT normal ca. 0,3. Steigt er → Hyperkapnie, mehr Atemarbeit","Nach Schlauchwechsel: ==Schlauchtest== (Dichtigkeit, Gerät stellt sich auf das Schlauchsystem ein). Systemgröße muss passen (z. B. 22 mm)"],
+   merke:"Ambu-Beutel immer direkt an Tubus oder Kanüle anschließen, sonst wird vor allem Schlauch belüftet",
+   cards:[{id:"b3z10k1",q:"Was ist Totraum?",a:"Teil des Atemsystems, der belüftet wird, aber nicht am Gasaustausch teilnimmt."},{id:"b3z10k2",q:"Welche drei Arten von Totraum gibt es?",a:"Anatomisch: Nasen-Rachen-Raum, Trachea, Bronchien (ca. 150–200 ml)\nAlveolär: belüftet, nicht durchblutet (z. B. Lungenembolie)\nApparativ: HME, Gänsegurgel, Schlauchteile zwischen Y-Stück und Patient"},{id:"b3z10k3",q:"Wo schließt du den Ambu-Beutel an und warum?",a:"Direkt an Tubus oder Kanüle, damit nicht unnötig Totraum (Schlauch) belüftet wird."},{id:"b3z10k4",q:"Warum macht man nach einem Schlauchwechsel einen Schlauchtest?",a:"Prüft die Dichtigkeit, das Gerät stellt sich auf das Schlauchsystem ein."}]},
+  {id:"b3z11",title:"Warum flache Atmung gefährlich ist",topic:"vol",open:"Entwurf aus Folie + Transkript",lines:["==Alveoläre Ventilation== = (Atemzugvolumen − Totraum) × Atemfrequenz","Normale Atemfrequenz Erwachsene: 12–20/min (Kinder höher)","Normal: 500 ml × 12 = 6 l/min → alveolär (500 − 150) × 12 = ==4,2 l/min==","Flach und schnell: 250 ml × 24 = 6 l/min → alveolär (250 − 150) × 24 = ==2,4 l/min=="],
+   merke:"Gleiches Atemminutenvolumen, aber fast nur Totraum wird belüftet → CO₂ steigt. Auf die Atemtiefe achten, nicht nur auf die Frequenz",
+   cards:[{id:"b3z11k1",q:"Wie berechnet man die alveoläre Ventilation?",a:"(Atemzugvolumen − Totraum) × Atemfrequenz."},{id:"b3z11k2",q:"Warum ist flache, schnelle Atmung gefährlich, obwohl das AMV gleich bleibt?",a:"Ein großer Teil jedes Atemzugs belüftet nur den Totraum.\n500 × 12 → 4,2 l/min alveolär, 250 × 24 → nur 2,4 l/min.\nCO₂ steigt."},{id:"b3z11k3",q:"Wie hoch ist die normale Atemfrequenz beim Erwachsenen?",a:"12–20/min (Kinder höher)."}]}
+ ];
+/* Lernpfad: Teile und Kapitel. Zettel-IDs bleiben gleich, damit der Lernfortschritt erhalten bleibt */
+const PARTS=[
+ {id:"A",name:"Teil A · Atemphysiologie",who:"Seminar 08.12. · Folien „Anatomie und Physiologie der Atmungsorgane“"},
+ {id:"B",name:"Teil B · Respiratorische Insuffizienz",who:"Seminar 11.12. · Folien „Akute und chronische respiratorische Insuffizienz“"},
+ {id:"C",name:"Teil C · Beatmung",who:"Seminar 15.12. · Folien „Grundlagen der invasiven und nicht-invasiven Beatmung“"}];
+const CHAP=[
+ {id:"k1",part:"A",short:"Anatomie",title:"Aufbau der Atemwege und Lunge",ids:["b1z1","b1z2","b1z3","b1z4","b1z8","b1z9","b1z11","b1z12"],
+  src:["Folien Anatomie & Physiologie S. 3–14","Meeting „Einführung in Atemphysiologie und Anatomie“"],goals:["Äußere und innere Atmung unterscheiden","Ventilation, Diffusion, Perfusion erklären","Obere und untere Atemwege, Bronchialbaum, Alveolen und Pleura beschreiben"]},
+ {id:"k2",part:"A",short:"Atemwegspflege",title:"Schutz der Atemwege und Atemgasklimatisierung",ids:["b1z13","b1z14","b1z15","b1z5","b1z6","b1z10","b1z16","b1z17"],
+  src:["Folien Anatomie & Physiologie S. 6–7, 15–19","Meetings „Einführung in Atemphysiologie und Anatomie“, „Atmung, Atemhilfsmuskulatur …“"],goals:["Surfactant und mukoziliäre Clearance erklären","HME-Filter und aktive Befeuchtung richtig einsetzen","Folgen von hohem und unbefeuchtetem O₂ kennen"]},
+ {id:"k3",part:"A",short:"Atemmechanik",title:"Atemmechanik, Lungenvolumina und Lungenmechanik",ids:["b3z1","b3z2","b3z3","b3z4","b3z5","b3z6","b3z7","b3z8","b3z9","b3z10","b3z11"],
+  src:["Folien Anatomie & Physiologie S. 21–38","Meeting „Atmung, Atemhilfsmuskulatur und Lungenvolumina“"],goals:["Ein- und Ausatmung erklären, Unterdruck vs. Überdruck","Atemhilfsmuskulatur und Zeichen erhöhter Atemarbeit erkennen","Lungenvolumina und -kapazitäten, Atemzugvolumen nach IKG","Compliance, Resistance und Totraum erklären"]},
+ {id:"k4",part:"A",short:"Gasaustausch",title:"Gasaustausch, Gastransport und Atemregulation",ids:[],
+  src:["Folien Anatomie & Physiologie S. 39–56","Meeting „Gasaustausch und Atemregulation“"],goals:["Partialdrücke und Diffusion","O₂- und CO₂-Transport im Blut","Atemantrieb und Atemregulation"]},
+ {id:"k5",part:"B",short:"Insuffizienz",title:"Respiratorische Insuffizienz und Hypoxie",ids:[],
+  src:["Folien ARICRI S. 3–26","Meetings „Akute respiratorische Insuffizienz“, „Respiratorische Erschöpfung und Hypoxie“"],goals:["Typ I und Typ II zuordnen (akut und chronisch)","Hypoxie, Hypoxämie, Hyperkapnie unterscheiden","Begründen, warum trotz 99 % SpO₂ eine Hypoxie bestehen kann","Atemfrequenz und Zeichen der Erschöpfung erkennen"]},
+ {id:"k6",part:"B",short:"BGA",title:"Säure-Basen-Haushalt und BGA",ids:[],
+  src:["Folien ARICRI S. 26–31, 44–46, 54","Meeting „Acid-Base Balance and BGA“"],goals:["BGA in 5 Schritten interpretieren","Respiratorisch vs. metabolisch (ROME)","Fallbeispiele lösen"]},
+ {id:"k7",part:"B",short:"Krankheitsbilder",title:"Lungenödem, Pneumonie, AECOPD und Sauerstoff",ids:[],
+  src:["Folien ARICRI S. 32–60","Meeting „COPD und Sauerstofftherapie“"],goals:["Akuttherapie und NIV bei Lungenödem, Pneumonie, AECOPD begleiten","O₂ bei COPD: warum zurückhaltend","NIV-Versagen und Intubationskriterien erkennen"]},
+ {id:"k8",part:"C",short:"Beatmungsmodi",title:"Prinzip der Beatmung und Beatmungsformen",ids:[],
+  src:["Folien Grundlagen IV/NIV S. 3–18","Meeting „Grundlagen der Beatmung“"],goals:["Überdruckprinzip erklären","Kontrolliert, assistiert, unterstützt unterscheiden","Modi IV und NIV zuordnen (PSV, PCV, VCV, SIMV, CPAP, S/ST/T, MPV)"]},
+ {id:"k9",part:"C",short:"Parameter",title:"Beatmungsparameter und Normwerte",ids:[],
+  src:["Folien Grundlagen IV/NIV S. 19–37","Meeting „Grundlagen der Beatmung“"],goals:["Vt, AMV, f, PEEP, Pmax, I:E, FiO₂ einordnen","Normwerte und lungenprotektive Grenzen kennen"]},
+ {id:"k10",part:"C",short:"Praxis & Risiken",title:"Schlauchsysteme, Trigger und Risiken der Beatmung",ids:["b1z7"],
+  src:["Folien Grundlagen IV/NIV S. 38–48","Meeting „Beatmungsschlauchsysteme und Trigger“"],goals:["Schlauchsysteme und Position von HME und O₂-Adapter","Trigger und Abkürzungen sicher lesen","Beatmungsinduzierte Schäden kennen"]}];
+const BLOCKS=CHAP.map((c,i)=>({...c,num:i+1,name:"Kapitel "+(i+1),zettel:c.ids.map(id=>POOL.find(z=>z.id===id)).filter(Boolean)}));
+
+const S='fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
+const T='font-family="Patrick Hand,cursive" font-size="17" fill="currentColor"';
+const SK={
+gas:`<svg viewBox="0 0 400 200" role="img" aria-label="Skizze Gasaustausch zwischen Alveole und Kapillare"><path ${S} d="M60 95c-10-50 40-80 90-70 30-25 90-20 110 10 45-5 80 30 70 60"/><text ${T} x="150" y="55">Alveole (Luft)</text><path fill="none" stroke="#d64545" stroke-width="2.4" d="M20 130h360M20 175h360"/><path fill="#d64545" opacity=".13" d="M20 130h360v45H20z"/><text ${T} x="26" y="158">Kapillare (Blut) →</text><path ${S} stroke="#2f6fd6" d="M150 80v62m-8-10 8 12 8-12"/><text ${T} fill="#2f6fd6" x="120" y="110">O₂</text><path ${S} stroke="#8a7a6a" d="M250 145V83m-8 10 8-12 8 12"/><text ${T} x="264" y="115">CO₂</text><path ${S} stroke-dasharray="4 5" d="M40 108h330"/><text ${T} font-size="14" x="290" y="102">dünne Wand</text></svg>`,
+airway:`<svg viewBox="0 0 400 230" role="img" aria-label="Skizze der Atemwege mit Grenze am Kehlkopf"><path ${S} d="M70 40c25-18 60-15 75 5l5 30"/><text ${T} x="20" y="35">Nase</text><path ${S} d="M150 75v40M175 60v55"/><text ${T} x="185" y="82">Rachen</text><path ${S} d="M150 115l-6 18M175 115l6 18"/><path ${S} d="M170 112l14-14"/><text ${T} x="200" y="108">Epiglottis</text><path ${S} d="M144 133h37"/><path fill="none" stroke="#d64545" stroke-width="2" stroke-dasharray="6 5" d="M40 136h320"/><text ${T} fill="#d64545" x="236" y="130">Kehlkopf = Grenze</text><text ${T} x="40" y="128">oben ↑</text><text ${T} x="40" y="156">unten ↓</text><path ${S} d="M150 140v38M175 140v38"/><path ${S} stroke-width="1.6" d="M150 148h25M150 157h25M150 166h25M150 175h25"/><text ${T} x="185" y="165">Trachea</text><path ${S} d="M150 178l-40 28M175 178l40 28M162 185l-30 22M163 185l30 22"/><circle ${S} cx="98" cy="214" r="7"/><circle ${S} cx="112" cy="220" r="6"/><circle ${S} cx="228" cy="214" r="7"/><circle ${S} cx="214" cy="221" r="6"/><text ${T} x="245" y="215">Bronchien → Alveolen</text></svg>`,
+hme:`<svg viewBox="0 0 400 170" role="img" aria-label="Skizze HME-Filter zwischen Kanüle und Beatmungsgerät"><circle ${S} cx="45" cy="60" r="26"/><path ${S} d="M45 86v30M25 140c5-15 35-15 40 0"/><text ${T} x="18" y="165">Patient</text><path ${S} d="M60 100h45"/><text ${T} font-size="14" x="58" y="94">Kanüle</text><rect ${S} x="105" y="80" width="70" height="40" rx="10"/><path ${S} stroke-width="1.4" d="M118 90l8 5v8l-8 5-8-5v-8zM136 90l8 5v8l-8 5-8-5v-8zM154 90l8 5v8l-8 5-8-5v-8z"/><text ${T} x="105" y="72">HME-Filter</text><path ${S} d="M175 100c40 0 50 20 90 20s40-20 55-20"/><text ${T} font-size="14" x="215" y="145">Schlauch</text><rect ${S} x="320" y="70" width="64" height="60" rx="6"/><rect ${S} stroke-width="1.5" x="330" y="80" width="44" height="20"/><text ${T} font-size="15" x="316" y="150">Beatmung</text><path ${S} stroke="#d64545" d="M110 40c30-15 60-15 70 0m-6-8 6 8-9 3"/><text ${T} font-size="14" fill="#d64545" x="190" y="38">Ausatmung: Wärme + Feuchte gespeichert</text><path ${S} stroke="#2f6fd6" d="M175 55c-30 12-55 12-70 0m6 8-6-8 9-2"/><text ${T} font-size="14" fill="#2f6fd6" x="190" y="60">Einatmung: zurückgegeben</text></svg>`,
+bronch:`<svg viewBox="0 0 400 215" role="img" aria-label="Skizze Bronchialbaum: rechter Hauptbronchus steiler, rechts drei, links zwei Lappen"><path ${S} d="M150 80C110 92 95 150 100 192H186C192 150 186 108 170 84Z"/><path ${S} stroke-width="1.6" stroke-dasharray="5 5" d="M104 132L182 120M112 165L186 168"/><text ${T} x="128" y="110">O</text><text ${T} x="140" y="150">M</text><text ${T} x="140" y="184">U</text><path ${S} d="M246 80C282 86 306 150 300 192H232C240 176 224 162 234 142C240 116 236 96 246 80Z"/><path ${S} stroke-width="1.6" stroke-dasharray="5 5" d="M240 124L298 152"/><text ${T} x="262" y="118">O</text><text ${T} x="270" y="180">U</text><path fill="#d64545" opacity=".25" d="M206 150c10-8 24-6 26 8 2 16-12 28-22 32-10-6-16-18-4-40z"/><text ${T} font-size="14" fill="#d64545" x="196" y="207">Herz</text><rect ${S} x="198" y="8" width="20" height="58" rx="4"/><path ${S} stroke-width="1.4" d="M198 20h20M198 32h20M198 44h20M198 56h20"/><path fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" d="M204 66L176 112M212 66L258 96"/><text ${T} x="228" y="24">Trachea</text><path ${S} stroke="#e8792b" d="M118 70C140 66 160 76 180 92m-10-4 10 4-4-10"/><text ${T} fill="#e8792b" x="4" y="44">rechts: steiler,</text><text ${T} fill="#e8792b" x="4" y="62">kürzer, weiter</text><text ${T} font-size="15" x="20" y="208">rechts 3 Lappen</text><text ${T} font-size="15" x="306" y="208">links 2</text></svg>`,
+alv:`<svg viewBox="0 0 400 210" role="img" aria-label="Skizze Alveole mit Typ-1- und Typ-2-Pneumozyt, Makrophage und Kapillare"><path ${S} d="M10 94H112M10 112H112"/><text ${T} font-size="15" x="10" y="86">Bronchiole</text><circle ${S} cx="128" cy="86" r="16"/><circle ${S} cx="132" cy="120" r="16"/><circle ${S} cx="158" cy="102" r="16"/><text ${T} font-size="14" x="104" y="152">Azinus</text><path ${S} stroke-dasharray="4 5" stroke-width="1.4" d="M168 90L236 40M168 114L236 164"/><circle ${S} cx="290" cy="102" r="74"/><path fill="none" stroke="#d64545" stroke-width="3" d="M226 150c20 40 110 44 132 0"/><text ${T} font-size="14" fill="#d64545" x="300" y="206">Kapillare</text><path ${S} stroke="#2f6fd6" d="M250 36c14-8 30-10 44-8"/><text ${T} font-size="14" fill="#2f6fd6" x="226" y="16">Typ 1: flach, Gasaustausch</text><circle ${S} stroke="#e05592" cx="350" cy="104" r="11"/><text ${T} font-size="14" fill="#e05592" x="234" y="110">Typ 2: Surfactant</text><path ${S} stroke="#22a06b" d="M262 132c6-12 20-10 24-2 8-2 12 8 6 14-4 8-18 8-24 2-8 0-10-8-6-14z"/><path ${S} stroke="#22a06b" stroke-width="1.4" d="M258 148L224 182"/><text ${T} font-size="14" fill="#22a06b" x="150" y="196">Makrophage</text><text ${T} x="272" y="76">Luft</text></svg>`,
+pleura:`<svg viewBox="0 0 400 210" role="img" aria-label="Skizze Pleura: Lungenfell, Rippenfell und Pleuraspalt"><path fill="#7fb3e6" fill-opacity=".35" stroke="currentColor" stroke-width="2.2" d="M140 26C68 26 30 96 35 198H204C210 120 200 48 140 26Z"/><path stroke="currentColor" stroke-width="2.2" style="fill:var(--paper)" d="M140 42C82 42 48 104 52 186H190C195 122 186 62 140 42Z"/><text ${T} x="92" y="130">Lunge</text><path ${S} stroke-width="1.4" d="M201 80H232M189 130H232M198 170H232"/><text ${T} font-size="15" x="236" y="76">Pleura parietalis</text><text ${T} font-size="14" x="236" y="92">(Rippenfell, Brustwand)</text><text ${T} font-size="15" x="236" y="128">Pleura visceralis</text><text ${T} font-size="14" x="236" y="144">(Lungenfell)</text><text ${T} font-size="15" fill="#2f6fd6" x="236" y="174">Pleuraspalt: 5–10 ml</text><text ${T} font-size="14" fill="#2f6fd6" x="236" y="190">Flüssigkeit, Unterdruck</text></svg>`,
+breath:`<svg viewBox="0 0 400 222" role="img" aria-label="Skizze Einatmung mit tiefem Zwerchfell und Ausatmung mit hohem Zwerchfell"><text ${T} x="40" y="218" font-size="18">Einatmung (aktiv)</text><path ${S} d="M100 22V48"/><path ${S} d="M40 48C20 90 20 150 30 172H170C180 150 180 90 160 48Z"/><ellipse ${S} stroke-width="1.6" cx="68" cy="110" rx="30" ry="52"/><ellipse ${S} stroke-width="1.6" cx="132" cy="110" rx="30" ry="52"/><path fill="none" stroke="#d64545" stroke-width="3" d="M30 168Q100 150 170 168"/><path ${S} stroke="#d64545" d="M100 150v22m-6-7 6 8 6-8"/><path ${S} stroke="#2f6fd6" d="M88 6v20m-5-6 5 7 5-7"/><text ${T} font-size="14" fill="#2f6fd6" x="108" y="36">Luft rein</text><text ${T} font-size="14" fill="#d64545" x="30" y="192">Zwerchfell senkt sich</text><g transform="translate(200 0)"><text ${T} x="30" y="218" font-size="18">Ausatmung (passiv)</text><path ${S} d="M100 22V48"/><path ${S} d="M44 52C26 92 26 146 34 168H166C174 146 174 92 156 52Z"/><ellipse ${S} stroke-width="1.6" cx="70" cy="100" rx="26" ry="42"/><ellipse ${S} stroke-width="1.6" cx="130" cy="100" rx="26" ry="42"/><path fill="none" stroke="#d64545" stroke-width="3" d="M34 166Q100 90 166 166"/><path ${S} stroke="#d64545" d="M100 150v-20m-6 7 6-8 6 8"/><path ${S} stroke="#2f6fd6" d="M112 26V6m-5 6 5-7 5 7"/><text ${T} font-size="14" fill="#2f6fd6" x="122" y="24">Luft raus</text><text ${T} font-size="14" fill="#d64545" x="26" y="192">Zwerchfell steigt (Kuppel)</text></g></svg>`,
+spiro:`<svg viewBox="0 0 400 215" role="img" aria-label="Skizze Spirogramm mit Lungenvolumina und Kapazitäten"><rect x="60" y="30" width="250" height="85" fill="#5b5bd6" opacity=".08"/><rect x="60" y="115" width="250" height="25" fill="#5b5bd6" opacity=".22"/><rect x="60" y="140" width="250" height="30" fill="#5b5bd6" opacity=".12"/><rect x="60" y="170" width="250" height="35" fill="#5b5bd6" opacity=".3"/><path fill="none" stroke="currentColor" stroke-width="2.2" d="M60 140q10-50 20 0q10-50 20 0q10-50 20 0q10-50 20 0q15-200 30 0q15 60 30 0q10-50 20 0q10-50 20 0q10-50 20 0q10-50 20 0q10-50 20 0"/><text ${T} font-size="15" x="316" y="76">IRV 2,5–3 l</text><text ${T} font-size="15" x="316" y="132">AZV 0,5 l</text><text ${T} font-size="15" x="316" y="160">ERV 1–1,5 l</text><text ${T} font-size="15" x="316" y="192">RV 1,2–1,5 l</text><path ${S} stroke-width="1.6" d="M48 30V170M44 30h8M44 170h8"/><text ${T} font-size="14" x="18" y="104">VC</text><path ${S} stroke-width="1.6" stroke="#d64545" d="M32 140V205M28 140h8M28 205h8"/><text ${T} font-size="14" fill="#d64545" x="64" y="162">FRC</text><path ${S} stroke-width="1.6" d="M12 30V205M8 30h8M8 205h8"/><text ${T} font-size="14" x="0" y="22">TLC 5–6 l</text></svg>`
+};
+
+/* Zustand: gleicher Schlüssel wie Version 1, alter Fortschritt bleibt erhalten */
+const KEY="atem-lernpaket-v1";
+let st={block:"k1",view:"o",topics:[],mode:"due",shuffle:true,prog:{},theme:""};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")st=Object.assign(st,s);}catch(e){}
+if(!st.prog||typeof st.prog!=="object")st.prog={};
+if(!["due","open","all"].includes(st.mode))st.mode="due";
+if(!CHAP.some(c=>c.id===st.block))st.block="k1";
+if(!["o","z","k"].includes(st.view))st.view="o";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const DAYS=[0,1,3,7,14];
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
+const P=id=>st.prog[id]||{box:1,known:false};
+const isDue=id=>{const p=st.prog[id];return !p||!p.due||p.due<=today();};
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>esc(s).replace(/==(.+?)==/g,"<mark>$1</mark>").replace(/\[Zusatz\]/g,'<span class="add" title="Ergänzt, nicht aus Folie/Transkript">Zusatz</span>');
+const plain=s=>String(s).replace(/==/g,"").replace(/ ?\[Zusatz\]/g,"");
+const allZ=()=>BLOCKS.flatMap(b=>b.zettel.map((z,i)=>({...z,nr:i+1,block:b})));
+const blk=()=>BLOCKS.find(b=>b.id===st.block)||BLOCKS[0];
+const zOf=()=>allZ().filter(z=>z.block.id===st.block);
+const tOk=t=>!st.topics.length||st.topics.includes(t);
+const cardsOf=zs=>zs.flatMap(z=>z.cards.map(c=>({...c,z})));
+let sess=null;
+
+function applyTheme(){if(st.theme)document.documentElement.dataset.theme=st.theme;else delete document.documentElement.dataset.theme;}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800);}
+
+function renderHero(){
+  const b=blk(),zs=zOf(),cs=cardsOf(zs);
+  const known=cs.filter(c=>P(c.id).known).length,due=cs.filter(c=>isDue(c.id)).length;
+  $("blocks").innerHTML=BLOCKS.map((x,i)=>(i&&x.part!==BLOCKS[i-1].part?'<span class="sep"></span>':'')+`<button role="tab" data-b="${x.id}" aria-selected="${st.view!=="o"&&x.id===b.id}"><b>${x.num}</b>${esc(x.short)}</button>`).join("");
+  if(st.view==="o"){const ac=cardsOf(allZ()),ak=ac.filter(c=>P(c.id).known).length;
+    $("bTitle").textContent="Atemphysiologie & Beatmung";$("bMeta").textContent=`Weiterbildung außerklinische Intensivpflege · ${BLOCKS.length} Kapitel · ${allZ().length} Zettel · ${ac.length} Karten`;
+    $("stats").innerHTML=[[ak+"/"+ac.length,"gewusst"],[ac.filter(c=>isDue(c.id)).length,"heute fällig"],[ac.length?Math.round(ak/ac.length*100)+"%":"–","Fortschritt"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+    $("pfill").style.width=ac.length?ak/ac.length*100+"%":"0";
+    ["O","Z","K"].forEach(k=>$("tab"+k).setAttribute("aria-selected",st.view===k.toLowerCase()));return;}
+  $("bTitle").textContent=b.title;
+  $("bMeta").textContent=(PARTS.find(p=>p.id===b.part)?.name||"")+" · "+(zs.length?`${b.name} · ${zs.length} Zettel · ${cs.length} Karten`:`${b.name} · Inhalte folgen`);
+  $("stats").innerHTML=[[known+"/"+cs.length,"gewusst"],[due,"heute fällig"],[cs.length?Math.round(known/cs.length*100)+"%":"–","Fortschritt"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("pfill").style.width=cs.length?known/cs.length*100+"%":"0";
+  ["O","Z","K"].forEach(k=>$("tab"+k).setAttribute("aria-selected",st.view===k.toLowerCase()));
+  const ab=$("blocks").querySelector("[aria-selected=true]");if(ab){const r=$("blocks");r.scrollLeft=ab.offsetLeft-r.clientWidth/2+ab.clientWidth/2;}
+}
+const chips=()=>{const used=new Set(zOf().map(z=>z.topic));return `<div class="chips">${Object.entries(TOPICS).filter(([k])=>used.has(k)).map(([k,t])=>`<button class="chip" data-t="${k}" aria-pressed="${st.topics.includes(k)}"><i style="background:${t.c}"></i>${esc(t.n)}</button>`).join("")}</div>`;};
+
+const status=b=>!b.zettel.length?["no","Folgt"]:b.zettel.some(z=>z.open)?["dr","Entwurf"]:["ok","Geprüft"];
+function renderO(){
+  const due=cardsOf(allZ()).filter(c=>isDue(c.id)).length;
+  $("vO").innerHTML=`<div class="due"><b>${due}</b><p>Karten sind heute fällig, aus allen Kapiteln.</p><button class="btn" id="dueAll" ${due?"":"disabled"}>Fällige lernen</button></div>`+
+  PARTS.map(p=>`<section class="part"><h2>${esc(p.name)}</h2><div class="who">${esc(p.who)}</div><div class="cg">${BLOCKS.filter(b=>b.part===p.id).map(b=>{const cs=cardsOf(b.zettel),k=cs.filter(c=>P(c.id).known).length,[sc,sl]=status(b);
+   return `<button class="cc" data-open="${b.id}"><div class="t"><span class="n">${b.num}</span><h3>${esc(b.title)}</h3><span class="st ${sc}">${sl}</span></div><div class="m">${b.zettel.length?`${b.zettel.length} Zettel · ${cs.length} Karten · ${k} gewusst`:esc(b.src[0])}</div>${cs.length?`<div class="bar"><i style="width:${k/cs.length*100}%"></i></div>`:""}</button>`;}).join("")}</div></section>`).join("");
+}
+const goalsBox=b=>`<div class="goals"><h3>Lernziele</h3><ul>${b.goals.map(g=>`<li>${esc(g)}</li>`).join("")}</ul><small>Quellen: ${b.src.map(esc).join(" · ")}</small></div>`;
+function renderZ(){
+  const zs=zOf().filter(z=>tOk(z.topic));
+  if(!zOf().length){$("vZ").innerHTML=goalsBox(blk())+`<div class="empty"><b>Zettel für dieses Kapitel folgen</b>Ich baue sie aus Transkript und Folien, sobald wir hier ankommen.</div>`;return;}
+  $("vZ").innerHTML=goalsBox(blk())+chips()+`<div class="zl"><nav class="toc" aria-label="Zettel"><div class="lbl">Zettel</div>${zs.map(z=>`<button data-go="${z.id}"><em>${z.block.num}.${z.nr}</em><i style="background:${TOPICS[z.topic].c}"></i>${esc(z.title)}</button>`).join("")}</nav>
+  <div class="stack">${zs.map(z=>{const t=TOPICS[z.topic];const k=z.cards.filter(c=>P(c.id).known).length;return `<article class="z" id="${z.id}">
+   <div class="strip" style="background:${t.c}"></div>
+   <div class="hd"><span class="num">ZETTEL ${z.block.num}.${z.nr}</span><span class="tag" style="background:${t.c}1f;color:${t.c}">${esc(t.n)}</span>${z.open?`<span class="warn">${esc(z.open)}</span>`:""}<span class="pr">${k}/${z.cards.length} gewusst</span></div>
+   <div class="paper"><h2>${esc(z.title)}</h2>${z.sketch?`<div class="sk">${SK[z.sketch]}</div>`:""}<ol>${z.lines.map(l=>`<li>${fmt(l)}</li>`).join("")}</ol>${z.merke?`<div class="merke"><b>Merke:</b> ${fmt(z.merke)}</div>`:""}</div>
+   <div class="ft"><button class="btn sec" data-learn="${z.id}">${z.cards.length} Karten üben</button></div></article>`;}).join("")||`<div class="empty"><b>Kein Zettel in diesem Thema</b>Filter oben anpassen.</div>`}</div></div>`;
+  spy();
+}
+let io;
+function spy(){io?.disconnect();io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){document.querySelectorAll(".toc button").forEach(b=>b.classList.toggle("on",b.dataset.go===e.target.id));}});},{rootMargin:"-30% 0px -60% 0px"});document.querySelectorAll(".z").forEach(z=>io.observe(z));}
+
+function pool(){let cs=cardsOf(zOf().filter(z=>tOk(z.topic)));if(st.mode==="due")cs=cs.filter(c=>isDue(c.id));if(st.mode==="open")cs=cs.filter(c=>!P(c.id).known);return cs;}
+function renderSetup(){
+  const all=cardsOf(zOf().filter(z=>tOk(z.topic)));
+  if(!zOf().length){$("vK").innerHTML=`<div class="empty" style="margin:0 auto"><b>Noch keine Karten für Kapitel ${blk().num}</b>Sie entstehen zusammen mit den Zetteln.</div>`;return;}
+  const n=pool().length,cnt={due:all.filter(c=>isDue(c.id)).length,open:all.filter(c=>!P(c.id).known).length,all:all.length};
+  const M=[["due","Fällig","Nach Leitner-Plan"],["open","Offene","Noch nicht gewusst"],["all","Alle","Komplett durch"]];
+  $("vK").innerHTML=`<div class="setup"><h2>Lernsession</h2><p>Frage lesen, Antwort im Kopf geben, aufdecken, ehrlich bewerten.</p>
+   <div class="lbl">Welche Karten?</div><div class="modes">${M.map(([k,l,d])=>`<button class="mode" data-m="${k}" aria-pressed="${st.mode===k}"><b>${l} · ${cnt[k]}</b><span>${d}</span></button>`).join("")}</div>
+   <div class="lbl">Themen</div>${chips()}
+   <div class="lbl">Leitner-Boxen</div><div class="boxes">${[1,2,3,4,5].map(i=>`<div><b>${all.filter(c=>P(c.id).box===i).length}</b><span>Box ${i}</span></div>`).join("")}</div>
+   <div class="row"><button class="tog" id="shuf" aria-pressed="${st.shuffle}"><i></i>Mischen</button><button class="btn pri" id="start" ${n?"":"disabled style=opacity:.5"}>${n?`${n} Karten lernen`:"Nichts fällig"}</button></div></div>`;
+}
+function startSess(cards){
+  if(!cards.length)return;let c=[...cards];
+  if(st.shuffle)for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}
+  sess={cards:c,i:0,shown:false,ok:0,no:0};st.view="k";save();render();scrollTo({top:$("vK").offsetTop-90,behavior:"smooth"});
+}
+function renderSess(){
+  const s=sess;
+  if(s.i>=s.cards.length){$("vK").innerHTML=`<div class="setup done"><div class="big">${s.ok}/${s.cards.length}</div><h2 style="margin-top:10px">Session geschafft</h2><p>${s.no?`${s.no} Karten kommen morgen wieder (Box 1).`:"Alles gewusst. Stark."}</p><div class="row" style="justify-content:center"><button class="btn sec" id="end">Zur Übersicht</button>${s.no?`<button class="btn pri" id="again">Falsche nochmal</button>`:""}</div></div>`;return;}
+  const c=s.cards[s.i],t=TOPICS[c.z.topic];
+  $("vK").innerHTML=`<div class="sess"><div class="shd"><button class="icon" id="end" aria-label="Session beenden">✕</button><div class="track"><i style="width:${s.i/s.cards.length*100}%"></i></div><span>${s.i+1} / ${s.cards.length}</span></div>
+   <div class="card" id="card" tabindex="0" role="button" aria-label="Antwort zeigen"><div class="strip" style="background:${t.c}"></div><div class="ctx">ZETTEL ${c.z.block.num}.${c.z.nr} · ${esc(c.z.title)} · Box ${P(c.id).box}</div>
+   <div class="paper"><div class="qt">${esc(c.q)}</div>${s.shown?`<div class="ans">${esc(c.a)}</div>`:""}</div></div>
+   <div class="acts">${s.shown?`<button class="btn no" id="no">Nochmal</button><button class="btn yes" id="yes">Gewusst</button>`:`<button class="btn pri reveal" id="show">Antwort zeigen</button>`}</div>
+   <div class="keys"><kbd>Leertaste</kbd> aufdecken · <kbd>1</kbd> Nochmal · <kbd>2</kbd> Gewusst · <kbd>Esc</kbd> beenden</div></div>`;
+}
+function rate(ok){
+  const s=sess;if(!s||!s.shown)return;const c=s.cards[s.i],p=P(c.id);
+  const box=ok?Math.min(5,p.box+1):1;st.prog[c.id]={box,known:ok,due:addDays(ok?DAYS[box-1]||14:1)};save();
+  ok?s.ok++:s.no++;s.wrong=s.wrong||[];if(!ok)s.wrong.push(c);s.i++;s.shown=false;renderHero();renderSess();
+}
+function render(){renderHero();$("vO").style.display=st.view==="o"?"block":"none";if(st.view==="o")renderO();$("vZ").style.display=st.view==="z"?"block":"none";$("vK").style.display=st.view==="k"?"block":"none";if(st.view==="z")renderZ();else if(st.view==="k")sess?renderSess():renderSetup();}
+
+function search(){
+  const s=$("q").value.trim().toLowerCase(),r=$("res");
+  if(s.length<2){r.classList.remove("show");return;}
+  const zs=allZ().filter(z=>plain([z.title,...z.lines,z.merke||""].join(" ")).toLowerCase().includes(s)).slice(0,8);
+  const cs=cardsOf(allZ()).filter(c=>(c.q+" "+c.a).toLowerCase().includes(s)).slice(0,8);
+  const snip=z=>{const l=z.lines.map(plain).find(x=>x.toLowerCase().includes(s))||plain(z.lines[0]);return l.length>80?l.slice(0,80)+"…":l;};
+  r.innerHTML=(zs.length?`<div class="h">Lernzettel</div>`+zs.map(z=>`<button data-hz="${z.id}" data-hb="${z.block.id}"><b>Zettel ${z.block.num}.${z.nr}: ${esc(z.title)}</b><small>${esc(snip(z))}</small></button>`).join(""):"")+(cs.length?`<div class="h">Karteikarten</div>`+cs.map(c=>`<button data-hc="${c.id}"><b>${esc(c.q)}</b><small>${esc(plain(c.a).split("\n")[0])}</small></button>`).join(""):"")||`<div class="h">Keine Treffer</div>`;
+  r.classList.add("show");
+}
+function dlg(t,p,x,btns){$("dT").textContent=t;$("dP").textContent=p;$("dX").style.display=x?"block":"none";$("dX").value=x||"";$("dR").innerHTML=btns;try{$("dlg").showModal();}catch(e){$("dlg").setAttribute("open","");}}
+const closeD=()=>{try{$("dlg").close();}catch(e){$("dlg").removeAttribute("open");}};
+function csv(){const f=s=>/[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;return cardsOf(allZ()).map(c=>f(c.q)+";"+f(c.a.replace(/\n/g,"<br>"))).join("\n");}
+const menu=o=>{$("menu").classList.toggle("show",o);$("menuBtn").setAttribute("aria-expanded",o);};
+
+document.addEventListener("click",e=>{
+  if(!e.target.closest(".search"))$("res").classList.remove("show");
+  if(!e.target.closest("#menu,#menuBtn"))menu(false);
+  const b=e.target.closest("button,#card");if(!b)return;const d=b.dataset;
+  if(d.b||d.open){st.block=d.b||d.open;if(st.view==="o"||d.open)st.view="z";st.topics=[];sess=null;save();render();if(d.open)scrollTo({top:0,behavior:"smooth"});return;}
+  if(d.t){st.topics=st.topics.includes(d.t)?st.topics.filter(x=>x!==d.t):[...st.topics,d.t];save();render();return;}
+  if(d.m){st.mode=d.m;save();renderSetup();return;}
+  if(d.go){$(d.go)?.scrollIntoView({behavior:"smooth",block:"start"});return;}
+  if(d.learn){const z=allZ().find(x=>x.id===d.learn);startSess(cardsOf([z]));return;}
+  if(d.hz){st.block=d.hb;st.view="z";st.topics=[];sess=null;save();render();$("res").classList.remove("show");requestAnimationFrame(()=>$(d.hz)?.scrollIntoView({behavior:"smooth",block:"start"}));return;}
+  if(d.hc){const c=cardsOf(allZ()).find(x=>x.id===d.hc);$("res").classList.remove("show");st.block=c.z.block.id;startSess([c]);return;}
+  switch(b.id){
+    case "tabO":st.view="o";save();render();break;
+    case "dueAll":startSess(cardsOf(allZ()).filter(c=>isDue(c.id)));break;
+    case "tabZ":st.view="z";save();render();break;
+    case "tabK":st.view="k";save();render();break;
+    case "shuf":st.shuffle=!st.shuffle;save();b.setAttribute("aria-pressed",st.shuffle);break;
+    case "start":startSess(pool());break;
+    case "card":case "show":if(sess&&!sess.shown){sess.shown=true;renderSess();}break;
+    case "yes":rate(true);break;case "no":rate(false);break;
+    case "end":sess=null;render();break;
+    case "again":startSess(sess.wrong||[]);break;
+    case "menuBtn":menu(!$("menu").classList.contains("show"));break;
+    case "mPrint":menu(false);st.view="z";render();try{window.print();}catch(err){}dlg("Drucken","Falls kein Druckdialog erscheint: Seite in einem eigenen Browser-Tab öffnen und dort Strg+P (Mac: Cmd+P) bzw. Teilen → Drucken wählen. Gedruckt werden nur die Lernzettel des aktiven Blocks.","",`<button class="btn pri" id="dOk">Alles klar</button>`);break;
+    case "mCsv":menu(false);dlg("Export für Anki",`${cardsOf(allZ()).length} Karten. Kopieren, als .csv speichern und in Anki importieren: Trennzeichen Semikolon, HTML erlauben.`,csv(),`<button class="btn sec" id="dOk">Schließen</button><button class="btn pri" id="dCopy">Kopieren</button>`);break;
+    case "mTheme":{menu(false);const dark=st.theme?st.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;st.theme=dark?"light":"dark";save();applyTheme();break;}
+    case "mReset":menu(false);dlg("Lernfortschritt zurücksetzen?","Alle Karten werden wieder offen und landen in Box 1. Die Inhalte bleiben unverändert.","",`<button class="btn sec" id="dOk">Abbrechen</button><button class="btn pri" style="background:var(--no)" id="dReset">Zurücksetzen</button>`);break;
+    case "mInstall":menu(false);dlg("Als App installieren","iPhone (Safari): Teilen-Symbol → „Zum Home-Bildschirm“. Android (Chrome): Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“. Danach öffnet sich das Lernpaket wie eine App, auch offline. Dein Lernfortschritt bleibt auf dem Gerät gespeichert.","",`<button class="btn pri" id="dOk">Alles klar</button>`);break;
+    case "dOk":closeD();break;
+    case "dReset":st.prog={};sess=null;save();closeD();render();toast("Fortschritt zurückgesetzt");break;
+    case "dCopy":navigator.clipboard?.writeText($("dX").value).then(()=>toast("In die Zwischenablage kopiert")).catch(()=>{$("dX").select();toast("Markiert: jetzt Strg+C");});break;
+  }
+});
+$("q").addEventListener("input",search);
+$("q").addEventListener("focus",search);
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&!e.target.matches("input,textarea")){e.preventDefault();$("q").focus();return;}
+  if(e.key==="Escape"){$("res").classList.remove("show");menu(false);if(sess&&!$("dlg").open){sess=null;render();}return;}
+  if(!sess||st.view!=="k"||e.target.matches("input,textarea")||$("dlg").open)return;
+  if((e.key===" "||e.key==="Enter")&&!sess.shown){e.preventDefault();sess.shown=true;renderSess();}
+  else if(e.key==="1"||e.key==="ArrowLeft")rate(false);
+  else if(e.key==="2"||e.key==="ArrowRight")rate(true);
+});
+addEventListener("claude:export",e=>e.detail.setRows("#vZ",cardsOf(allZ()).map(c=>({Block:c.z.block.name,Zettel:c.z.block.num+"."+c.z.nr+" "+c.z.title,Frage:c.q,Antwort:c.a,Box:P(c.id).box}))));
+applyTheme();render();
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+}
+</script>
+</body>
+</html>
