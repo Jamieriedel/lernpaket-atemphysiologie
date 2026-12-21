@@ -213,6 +213,50 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
 .card .qt{font:400 clamp(24px,4.6vw,30px)/36px "Patrick Hand",cursive}
 .card .ans{border-top:2px dashed var(--bd);margin-top:14px;padding-top:6px;font:400 clamp(21px,4vw,25px)/36px "Patrick Hand",cursive;white-space:pre-line;animation:in .25s ease}
 @keyframes in{from{opacity:0;transform:translateY(6px)}}
+@keyframes cin{from{opacity:0;transform:translateY(12px) scale(.98)}}
+.today{display:grid;grid-template-columns:auto 1fr;gap:18px 22px;align-items:center;background:linear-gradient(135deg,#1d2a52 0%,#12151b 70%);color:#fff;border:1px solid #ffffff14;border-radius:24px;padding:22px;margin-bottom:14px;position:relative;overflow:hidden}
+.today::after{content:"";position:absolute;right:-70px;bottom:-90px;width:240px;height:240px;border-radius:50%;background:radial-gradient(#4f7dff,transparent 70%);opacity:.4;pointer-events:none}
+.ring{width:100px;height:100px;position:relative;flex:none}
+.ring svg{transform:rotate(-90deg);display:block}
+.ring circle{fill:none;stroke-width:9}
+.ring .rb{stroke:currentColor;opacity:.15}
+.ring .rf{stroke:#5b8cff;stroke-linecap:round;transition:stroke-dashoffset .7s ease}
+.ring.full .rf{stroke:var(--ok)}
+.ring b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:800;line-height:1}
+.ring b small{font-size:11px;font-weight:600;opacity:.7;margin-top:4px}
+.today h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.today p{margin:4px 0 0;opacity:.8}
+.today .fire{display:inline-flex;gap:6px;align-items:center;font-weight:700;margin-top:10px;padding:4px 12px;border-radius:99px;background:#ffffff1f;font-size:13px}
+.today .go{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center;position:relative;z-index:1}
+.today .go .btn.pri{flex:1 1 220px;min-height:54px;font-size:17px}
+.goal{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}
+.goal span{opacity:.75;margin-right:2px}
+.goal button{min-height:38px;min-width:44px;padding:0 12px;border-radius:99px;font-weight:700;color:inherit;background:#ffffff1a}
+.goal button[aria-pressed=true]{background:#fff;color:#12151b}
+.today .btn.pri{background:#2f6bff;color:#fff}
+.nx{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:14px 18px;margin-bottom:28px;transition:transform .15s,box-shadow .15s}
+.nx:hover{transform:translateY(-1px);box-shadow:var(--sh)}
+.nx .n{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.nx div{flex:1;min-width:0}.nx small{display:block;color:var(--mut);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.nx b{display:block;font-size:16px}.nx span{color:var(--mut);font-size:14px}.nx em{font-style:normal;font-size:22px;color:var(--acc)}
+.card{position:relative;touch-action:pan-y;transition:transform .22s ease,opacity .22s ease}
+.card.fresh{animation:cin .28s ease}
+.card.drag{transition:none}
+.card .stamp{position:absolute;top:22px;padding:4px 12px;border:3px solid;border-radius:10px;font-weight:800;font-size:18px;letter-spacing:.04em;text-transform:uppercase;opacity:0;pointer-events:none;z-index:3;background:var(--paper)}
+.card .stamp.y{right:18px;color:var(--ok);transform:rotate(8deg)}
+.card .stamp.n{left:18px;color:var(--no);transform:rotate(-8deg)}
+.ctx .new{background:var(--acc);color:#fff;border-radius:6px;padding:1px 7px;margin-right:6px;font-size:11px;letter-spacing:.04em}
+.keys .tch{display:none}
+@media (hover:none){.keys .kb{display:none}.keys .tch{display:inline}}
+.zbar{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin:0 0 12px}
+.zbar small{color:var(--mut);font-size:13px}
+#vZ.cover .z mark:not(.rev){color:transparent;background:var(--sf2);box-shadow:inset 0 -2px 0 var(--acc);cursor:pointer}
+#vZ.cover .z mark:not(.rev) *{visibility:hidden}
+#vZ.cover .z mark.rev{animation:in .2s ease}
+.done .ring{margin:0 auto 6px;color:var(--ink)}
+.done .ring .rf{stroke:var(--acc)}
+.done .ring.full .rf{stroke:var(--ok)}
+.done .row .btn{flex:1 1 150px}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .acts .btn{min-height:54px;font-size:16px}
 .acts .reveal,.acts .peek{grid-column:1/-1}
@@ -515,9 +559,11 @@ truck:`<svg viewBox="0 0 400 215" role="img" aria-label="Skizze LKW-Modell: Lung
 
 /* Zustand: gleicher Schlüssel wie Version 1, alter Fortschritt bleibt erhalten */
 const KEY="atem-lernpaket-v1";
-let st={block:"k1",view:"o",topics:[],mode:"due",shuffle:true,prog:{},theme:""};
+let st={block:"k1",view:"o",topics:[],mode:"due",shuffle:true,prog:{},theme:"",goal:20,log:{},cover:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")st=Object.assign(st,s);}catch(e){}
 if(!st.prog||typeof st.prog!=="object")st.prog={};
+if(!st.log||typeof st.log!=="object")st.log={};
+if(![10,20,30].includes(st.goal))st.goal=20;
 if(!["due","open","all"].includes(st.mode))st.mode="due";
 if(!CHAP.some(c=>c.id===st.block))st.block="k1";
 if(!["o","z","k"].includes(st.view))st.view="o";
@@ -526,6 +572,10 @@ const DAYS=[0,1,3,7,14];
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
 const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
 const P=id=>st.prog[id]||{box:1,known:false};
+const dkey=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
+const seen=id=>!!st.prog[id];
+const doneT=()=>st.log[today()]||0;
+const streak=()=>{let n=0,i=st.log[today()]?0:1;while(st.log[dkey(i)]){n++;i++;}return n;};
 const isDue=id=>{const p=st.prog[id];return !p||!p.due||p.due<=today();};
 
 const $=i=>document.getElementById(i);
@@ -537,7 +587,12 @@ const blk=()=>BLOCKS.find(b=>b.id===st.block)||BLOCKS[0];
 const zOf=()=>allZ().filter(z=>z.block.id===st.block);
 const tOk=t=>!st.topics.length||st.topics.includes(t);
 const cardsOf=zs=>zs.flatMap(z=>z.cards.map(c=>({...c,z})));
-let sess=null;
+let sess=null,drag=null,dragEnd=0;
+function plan(){const ac=cardsOf(allZ()),rev=ac.filter(c=>seen(c.id)&&isDue(c.id)),nw=ac.filter(c=>!seen(c.id));
+  const left=Math.max(0,st.goal-doneT()-rev.length);return {ac,rev,nw,take:nw.slice(0,left)};}
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const ring=(v,g)=>{const r=42,C=2*Math.PI*r,f=Math.min(1,g?v/g:0);return `<div class="ring${f>=1?" full":""}"><svg viewBox="0 0 100 100" width="100" height="100"><circle class="rb" cx="50" cy="50" r="${r}"/><circle class="rf" cx="50" cy="50" r="${r}" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}"/></svg><b>${v}<small>von ${g}</small></b></div>`;};
+const days=n=>n===1?"1 Tag":n+" Tage";
 
 function applyTheme(){if(st.theme)document.documentElement.dataset.theme=st.theme;else delete document.documentElement.dataset.theme;}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800);}
@@ -548,12 +603,12 @@ function renderHero(){
   $("blocks").innerHTML=BLOCKS.map((x,i)=>(i&&x.part!==BLOCKS[i-1].part?'<span class="sep"></span>':'')+`<button role="tab" data-b="${x.id}" aria-selected="${st.view!=="o"&&x.id===b.id}"><b>${x.num}</b>${esc(x.short)}</button>`).join("");
   if(st.view==="o"){const ac=cardsOf(allZ()),ak=ac.filter(c=>P(c.id).known).length;
     $("bTitle").textContent="Atemphysiologie & Beatmung";$("bMeta").textContent=`Weiterbildung außerklinische Intensivpflege · ${BLOCKS.length} Kapitel · ${allZ().length} Zettel · ${ac.length} Karten`;
-    $("stats").innerHTML=[[ak+"/"+ac.length,"gewusst"],[ac.filter(c=>isDue(c.id)).length,"heute fällig"],[ac.length?Math.round(ak/ac.length*100)+"%":"–","Fortschritt"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+    $("stats").innerHTML=[[ak+"/"+ac.length,"gewusst"],[ac.filter(c=>seen(c.id)&&isDue(c.id)).length,"wiederholen"],[streak(),"Tage Serie"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
     $("pfill").style.width=ac.length?ak/ac.length*100+"%":"0";
     ["O","Z","K"].forEach(k=>$("tab"+k).setAttribute("aria-selected",st.view===k.toLowerCase()));return;}
   $("bTitle").textContent=b.title;
   $("bMeta").textContent=(PARTS.find(p=>p.id===b.part)?.name||"")+" · "+(zs.length?`${b.name} · ${zs.length} Zettel · ${cs.length} Karten`:`${b.name} · Inhalte folgen`);
-  $("stats").innerHTML=[[known+"/"+cs.length,"gewusst"],[due,"heute fällig"],[cs.length?Math.round(known/cs.length*100)+"%":"–","Fortschritt"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  $("stats").innerHTML=[[known+"/"+cs.length,"gewusst"],[cs.filter(c=>seen(c.id)&&isDue(c.id)).length,"wiederholen"],[cs.length?Math.round(known/cs.length*100)+"%":"–","Fortschritt"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
   $("pfill").style.width=cs.length?known/cs.length*100+"%":"0";
   ["O","Z","K"].forEach(k=>$("tab"+k).setAttribute("aria-selected",st.view===k.toLowerCase()));
   const ab=$("blocks").querySelector("[aria-selected=true]");if(ab){const r=$("blocks");r.scrollLeft=ab.offsetLeft-r.clientWidth/2+ab.clientWidth/2;}
@@ -562,8 +617,13 @@ const chips=()=>{const used=new Set(zOf().map(z=>z.topic));return `<div class="c
 
 const status=b=>!b.zettel.length?["no","Folgt"]:b.zettel.some(z=>z.open)?["dr","Entwurf"]:["ok","Geprüft"];
 function renderO(){
-  const due=cardsOf(allZ()).filter(c=>isDue(c.id)).length;
-  $("vO").innerHTML=`<div class="due"><b>${due}</b><p>Karten sind heute fällig, aus allen Kapiteln.</p><button class="btn" id="dueAll" ${due?"":"disabled"}>Fällige lernen</button></div>`+
+  const pl=plan(),d=doneT(),sk=streak(),reached=d>=st.goal;
+  const nxt=BLOCKS.find(b=>cardsOf(b.zettel).some(c=>!seen(c.id)));
+  const sub=pl.rev.length||pl.take.length?[pl.rev.length?`${pl.rev.length} Wiederholung${pl.rev.length>1?"en":""}`:"",pl.take.length?`${pl.take.length} neue Karte${pl.take.length>1?"n":""}`:""].filter(Boolean).join(" · "):reached?"Tagesziel erreicht. Stark!":"Alles erledigt.";
+  const btn=pl.rev.length||pl.take.length?`<button class="btn pri" id="today">${d?"Weiterlernen":"Los geht’s"}</button>`:pl.nw.length?`<button class="btn pri" id="more">Extra-Runde: ${Math.min(10,pl.nw.length)} neue</button>`:"";
+  $("vO").innerHTML=`<div class="today">${ring(d,st.goal)}<div><h2>Heute lernen</h2><p>${sub}</p>${sk?`<span class="fire">🔥 ${days(sk)} in Folge</span>`:`<span class="fire">Starte heute deine Serie</span>`}</div>
+   <div class="go">${btn}<div class="goal"><span>Tagesziel</span>${[10,20,30].map(g=>`<button data-goal="${g}" aria-pressed="${st.goal===g}">${g}</button>`).join("")}</div></div></div>`+
+  (nxt?`<button class="nx" data-open="${nxt.id}"><span class="n" style="background:${TOPICS[nxt.zettel[0].topic].c}">${nxt.num}</span><div><small>Als Nächstes im Lernpfad</small><b>${esc(nxt.title)}</b><span>Erst die Zettel lesen, dann ${cardsOf(nxt.zettel).filter(c=>!seen(c.id)).length} neue Karten</span></div><em>→</em></button>`:"")+
   PARTS.map(p=>`<section class="part"><h2>${esc(p.name)}</h2><div class="who">${esc(p.who)}</div><div class="cg">${BLOCKS.filter(b=>b.part===p.id).map(b=>{const cs=cardsOf(b.zettel),k=cs.filter(c=>P(c.id).known).length,[sc,sl]=status(b);
    return `<button class="cc" data-open="${b.id}"><div class="t"><span class="n">${b.num}</span><h3>${esc(b.title)}</h3><span class="st ${sc}">${sl}</span></div><div class="m">${b.zettel.length?`${b.zettel.length} Zettel · ${cs.length} Karten · ${k} gewusst`:esc(b.src[0])}</div>${cs.length?`<div class="bar"><i style="width:${k/cs.length*100}%"></i></div>`:""}</button>`;}).join("")}</div></section>`).join("");
 }
@@ -571,7 +631,8 @@ const goalsBox=b=>`<div class="goals"><h3>Lernziele</h3><ul>${b.goals.map(g=>`<l
 function renderZ(){
   const zs=zOf().filter(z=>tOk(z.topic));
   if(!zOf().length){$("vZ").innerHTML=goalsBox(blk())+`<div class="empty"><b>Zettel für dieses Kapitel folgen</b>Ich baue sie aus Transkript und Folien, sobald wir hier ankommen.</div>`;return;}
-  $("vZ").innerHTML=goalsBox(blk())+chips()+`<div class="zl"><nav class="toc" aria-label="Zettel"><div class="lbl">Zettel</div>${zs.map(z=>`<button data-go="${z.id}"><em>${z.block.num}.${z.nr}</em><i style="background:${TOPICS[z.topic].c}"></i>${esc(z.title)}</button>`).join("")}</nav>
+  $("vZ").classList.toggle("cover",!!st.cover);
+  $("vZ").innerHTML=goalsBox(blk())+`<div class="zbar"><button class="tog" id="cover" aria-pressed="${!!st.cover}"><i></i>Abdecken</button><small>${st.cover?"Tippe auf eine Lücke, um sie aufzudecken.":"Verbirgt alles Markierte, zum Selbstabfragen."}</small></div>`+chips()+`<div class="zl"><nav class="toc" aria-label="Zettel"><div class="lbl">Zettel</div>${zs.map(z=>`<button data-go="${z.id}"><em>${z.block.num}.${z.nr}</em><i style="background:${TOPICS[z.topic].c}"></i>${esc(z.title)}</button>`).join("")}</nav>
   <div class="stack">${zs.map(z=>zHTML(z)).join("")||`<div class="empty"><b>Kein Zettel in diesem Thema</b>Filter oben anpassen.</div>`}</div></div>`;
   spy();
 }
@@ -595,26 +656,36 @@ function renderSetup(){
    <div class="lbl">Leitner-Boxen</div><div class="boxes">${[1,2,3,4,5].map(i=>`<div><b>${all.filter(c=>P(c.id).box===i).length}</b><span>Box ${i}</span></div>`).join("")}</div>
    <div class="row"><button class="tog" id="shuf" aria-pressed="${st.shuffle}"><i></i>Mischen</button><button class="btn pri" id="start" ${n?"":"disabled style=opacity:.5"}>${n?`${n} Karten lernen`:"Nichts fällig"}</button></div></div>`;
 }
-function startSess(cards){
-  if(!cards.length)return;let c=[...cards];
-  if(st.shuffle)for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}
-  sess={cards:c,i:0,shown:false,ok:0,no:0};st.view="k";save();render();scrollTo({top:$("vK").offsetTop-90,behavior:"smooth"});
+function startSess(cards,raw){
+  if(!cards.length)return;let c=raw||!st.shuffle?[...cards]:shuf(cards);
+  sess={cards:c,i:0,shown:false,ok:0,no:0,hist:[],wrong:[]};st.view="k";save();render();scrollTo({top:$("vK").offsetTop-90,behavior:"smooth"});
 }
 function renderSess(){
   document.body.classList.toggle("insess",st.view==="k");
   const s=sess;
-  if(s.i>=s.cards.length){$("vK").innerHTML=`<div class="setup done"><div class="big">${s.ok}/${s.cards.length}</div><h2 style="margin-top:10px">Session geschafft</h2><p>${s.no?`${s.no} Karten kommen morgen wieder (Box 1).`:"Alles gewusst. Stark."}</p><div class="row" style="justify-content:center"><button class="btn sec" id="end">Zur Übersicht</button>${s.no?`<button class="btn pri" id="again">Falsche nochmal</button>`:""}</div></div>`;return;}
+  if(s.i>=s.cards.length){const pl=plan(),sk=streak();
+    $("vK").innerHTML=`<div class="setup done">${ring(doneT(),st.goal)}<h2 style="margin-top:10px">Session geschafft</h2><p><b>${s.ok} von ${s.cards.length}</b> gewusst. ${s.no?`${s.no} Karte${s.no>1?"n kommen":" kommt"} morgen wieder.`:"Alles gewusst. Stark!"}${sk?` · 🔥 ${days(sk)} in Folge`:""}</p><div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn sec" id="end">Zur Übersicht</button>${s.no?`<button class="btn sec" id="again">Falsche nochmal</button>`:""}${pl.nw.length?`<button class="btn pri" id="more">${Math.min(10,pl.nw.length)} neue Karten</button>`:""}</div></div>`;return;}
   const c=s.cards[s.i],t=TOPICS[c.z.topic];
-  $("vK").innerHTML=`<div class="sess"><div class="shd"><button class="icon" id="end" aria-label="Session beenden">✕</button><div class="track"><i style="width:${s.i/s.cards.length*100}%"></i></div><span>${s.i+1} / ${s.cards.length}</span></div>
-   <div class="card" id="card" tabindex="0" role="button" aria-label="Antwort zeigen"><div class="strip" style="background:${t.c}"></div><div class="ctx">ZETTEL ${c.z.block.num}.${c.z.nr} · ${esc(c.z.title)} · Box ${P(c.id).box}</div>
+  $("vK").innerHTML=`<div class="sess"><div class="shd"><button class="icon" id="end" aria-label="Session beenden">✕</button>${s.hist.length?`<button class="icon" id="undo" aria-label="Letzte Bewertung zurücknehmen" title="Rückgängig (Z)">↶</button>`:""}<div class="track"><i style="width:${s.i/s.cards.length*100}%"></i></div><span>${s.i+1} / ${s.cards.length}</span></div>
+   <div class="card${s.shown?"":" fresh"}" id="card" tabindex="0" role="button" aria-label="Antwort zeigen"><div class="stamp n">Nochmal</div><div class="stamp y">Gewusst</div><div class="strip" style="background:${t.c}"></div><div class="ctx">${seen(c.id)?"":`<span class="new">NEU</span>`}ZETTEL ${c.z.block.num}.${c.z.nr} · ${esc(c.z.title)} · Box ${P(c.id).box}</div>
    <div class="paper"><div class="qt">${esc(c.q)}</div>${s.shown?`<div class="ans">${esc(c.a)}</div>`:""}</div></div>
    <div class="acts">${s.shown?`<button class="btn no" id="no">Nochmal</button><button class="btn yes" id="yes">Gewusst</button><button class="btn sec peek" id="peek">Zettel ${c.z.block.num}.${c.z.nr} nachlesen</button>`:`<button class="btn pri reveal" id="show">Antwort zeigen</button>`}</div>
-   <div class="keys"><kbd>Leertaste</kbd> aufdecken · <kbd>1</kbd> Nochmal · <kbd>2</kbd> Gewusst · <kbd>Esc</kbd> beenden</div></div>`;
+   <div class="keys"><span class="kb"><kbd>Leertaste</kbd> aufdecken · <kbd>←</kbd> Nochmal · <kbd>→</kbd> Gewusst · <kbd>Z</kbd> zurück · <kbd>Esc</kbd> beenden</span><span class="tch">${s.shown?"Karte wischen: ← Nochmal · Gewusst →":"Tippe auf die Karte zum Aufdecken"}</span></div></div>`;
 }
 function rate(ok){
-  const s=sess;if(!s||!s.shown)return;const c=s.cards[s.i],p=P(c.id);
-  const box=ok?Math.min(5,p.box+1):1;st.prog[c.id]={box,known:ok,due:addDays(ok?DAYS[box-1]||14:1)};save();
-  ok?s.ok++:s.no++;s.wrong=s.wrong||[];if(!ok)s.wrong.push(c);s.i++;s.shown=false;renderHero();renderSess();
+  const s=sess;if(!s||!s.shown||s.i>=s.cards.length)return;const c=s.cards[s.i],p=P(c.id);
+  s.hist.push({id:c.id,prev:st.prog[c.id]?{...st.prog[c.id]}:null,ok});
+  const box=ok?Math.min(5,p.box+1):1;st.prog[c.id]={box,known:ok,due:addDays(ok?DAYS[box-1]||14:1)};
+  const t=today();st.log[t]=(st.log[t]||0)+1;const lim=dkey(120);for(const k in st.log)if(+k<lim)delete st.log[k];save();
+  try{navigator.vibrate&&navigator.vibrate(ok?12:[10,60,10]);}catch(e){}
+  ok?s.ok++:s.no++;if(!ok)s.wrong.push(c);s.i++;s.shown=false;renderHero();renderSess();
+  if(st.log[t]===st.goal)toast("🎉 Tagesziel geschafft!");
+}
+function undo(){
+  const s=sess;if(!s||!s.hist.length)return;const h=s.hist.pop(),c=s.cards[s.i-1];
+  if(h.prev)st.prog[h.id]=h.prev;else delete st.prog[h.id];
+  const t=today();if(st.log[t])st.log[t]--;save();
+  h.ok?s.ok--:s.no--;if(!h.ok)s.wrong=s.wrong.filter(x=>x!==c);s.i--;s.shown=true;renderHero();renderSess();toast("Bewertung zurückgenommen");
 }
 function render(){document.body.classList.toggle("insess",!!sess&&st.view==="k");renderHero();$("vO").style.display=st.view==="o"?"block":"none";if(st.view==="o")renderO();$("vZ").style.display=st.view==="z"?"block":"none";$("vK").style.display=st.view==="k"?"block":"none";if(st.view==="z")renderZ();else if(st.view==="k")sess?renderSess():renderSetup();}
 
@@ -635,7 +706,10 @@ const menu=o=>{$("menu").classList.toggle("show",o);$("menuBtn").setAttribute("a
 document.addEventListener("click",e=>{
   if(!e.target.closest(".search"))$("res").classList.remove("show");
   if(!e.target.closest("#menu,#menuBtn"))menu(false);
+  const mk=e.target.closest("#vZ.cover .z mark");if(mk){mk.classList.add("rev");return;}
+  if(e.target.closest("#card")&&Date.now()-dragEnd<350)return;
   const b=e.target.closest("button,#card");if(!b)return;const d=b.dataset;
+  if(d.goal){st.goal=+d.goal;save();render();return;}
   if(d.b||d.open){st.block=d.b||d.open;if(st.view==="o"||d.open)st.view="z";st.topics=[];sess=null;save();render();if(d.open)scrollTo({top:0,behavior:"smooth"});return;}
   if(d.t){st.topics=st.topics.includes(d.t)?st.topics.filter(x=>x!==d.t):[...st.topics,d.t];save();render();return;}
   if(d.m){st.mode=d.m;save();renderSetup();return;}
@@ -646,6 +720,10 @@ document.addEventListener("click",e=>{
   switch(b.id){
     case "tabO":st.view="o";save();render();break;
     case "dueAll":startSess(cardsOf(allZ()).filter(c=>isDue(c.id)));break;
+    case "today":{const pl=plan();startSess([...(st.shuffle?shuf(pl.rev):pl.rev),...pl.take],true);break;}
+    case "more":startSess(plan().nw.slice(0,10),true);break;
+    case "undo":undo();break;
+    case "cover":st.cover=!st.cover;save();renderZ();break;
     case "tabZ":st.view="z";save();render();break;
     case "tabK":st.view="k";save();render();break;
     case "shuf":st.shuffle=!st.shuffle;save();b.setAttribute("aria-pressed",st.shuffle);break;
@@ -676,8 +754,18 @@ document.addEventListener("keydown",e=>{
   if((e.key===" "||e.key==="Enter")&&!sess.shown){e.preventDefault();sess.shown=true;renderSess();}
   else if(e.key==="1"||e.key==="ArrowLeft")rate(false);
   else if(e.key==="2"||e.key==="ArrowRight")rate(true);
+  else if(e.key==="z"||e.key==="Z"||e.key==="Backspace")undo();
 });
 addEventListener("claude:export",e=>e.detail.setRows("#vZ",cardsOf(allZ()).map(c=>({Block:c.z.block.name,Zettel:c.z.block.num+"."+c.z.nr+" "+c.z.title,Frage:c.q,Antwort:c.a,Box:P(c.id).box}))));
+document.addEventListener("pointerdown",e=>{const c=e.target.closest("#card");if(!c||!sess||!sess.shown||e.button>0||e.target.closest("button"))return;drag={x:e.clientX,y:e.clientY,c,dx:0,id:e.pointerId,on:false};});
+document.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on){if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.2){if(Math.abs(dy)>12)drag=null;return;}drag.on=true;drag.c.classList.add("drag");try{drag.c.setPointerCapture(e.pointerId);}catch(_){}}
+  drag.dx=dx;drag.c.style.transform=`translateX(${dx}px) rotate(${dx/24}deg)`;const a=Math.min(1,Math.abs(dx)/110);
+  drag.c.querySelector(".stamp.y").style.opacity=dx>0?a:0;drag.c.querySelector(".stamp.n").style.opacity=dx<0?a:0;});
+const endDrag=()=>{if(!drag)return;const d=drag;drag=null;if(!d.on)return;dragEnd=Date.now();d.c.classList.remove("drag");
+  if(Math.abs(d.dx)>100){const ok=d.dx>0;d.c.style.transform=`translateX(${ok?130:-130}%) rotate(${ok?12:-12}deg)`;d.c.style.opacity="0";setTimeout(()=>rate(ok),190);}
+  else{d.c.style.transform="";d.c.querySelectorAll(".stamp").forEach(x=>x.style.opacity=0);}};
+document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
 applyTheme();render();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 }
