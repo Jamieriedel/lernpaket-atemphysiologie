@@ -306,9 +306,6 @@ dialog .dr{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wr
 .bb{position:absolute;right:70%;bottom:62%;width:max-content;max-width:min(230px,calc(100vw - 150px));background:var(--sf);color:var(--ink);border:1px solid var(--bd);border-radius:18px 18px 4px 18px;padding:10px 14px;font-weight:600;font-size:15px;line-height:1.35;box-shadow:var(--sh);text-align:left;opacity:0;transform:scale(.5) translate(20px,20px);transform-origin:right bottom;transition:opacity .2s,transform .4s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
 .buddy.talk .bb{opacity:1;transform:none;pointer-events:auto;transition-delay:.25s}
 .buddy.drag .bb,.buddy.bye .bb{transition-delay:0s}
-.bhint{position:absolute;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 70px);translate:-50% 0;font-size:12px;font-weight:700;color:#fff;background:rgba(42,31,23,.72);padding:4px 10px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
-@media(min-width:641px){.bhint{bottom:18px}}
-.buddy.hint.up:not(.drag):not(.bye) .bhint{opacity:1;animation:bnudge 1.6s ease-in-out infinite}
 .bfx{position:absolute;right:30%;top:8%;width:60px;height:10px;pointer-events:none}
 .bfx i{position:absolute;bottom:0;font-style:normal;font-size:20px;opacity:0;animation:bfloat 1.8s ease-out forwards}
 @keyframes bsway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg) translateY(-2px)}}
@@ -318,7 +315,7 @@ dialog .dr{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wr
 @keyframes bhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
 @keyframes bnudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 @keyframes bfloat{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-80px) scale(1.15)}}
-@media (prefers-reduced-motion:reduce){.bfig,.bb{transition:opacity .2s!important}.bfig img,.bfx i,.bhint{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.bfig,.bb{transition:opacity .2s!important}.bfig img,.bfx i{animation:none!important}}
 @media print{.buddy{display:none!important}}
 .toast{position:fixed;left:50%;bottom:100px;translate:-50% 20px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
 .toast.show{opacity:1;translate:-50% 0}
@@ -333,7 +330,7 @@ dialog .dr{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wr
 <dialog id="zd" aria-label="Zettel"><button class="icon close" id="zdClose" aria-label="Schließen">✕</button><div id="zdB"></div></dialog>
 <dialog id="dlg"><h3 id="dT"></h3><p id="dP"></p><textarea id="dX" readonly aria-label="Exporttext"></textarea><div class="dr" id="dR"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
-<div class="buddy" id="buddy" aria-live="polite"><div class="bb" role="status"><span class="bt"></span></div><div class="bfig" id="bfig" role="button" tabindex="0" aria-label="Mini-Jamie: tippen für einen neuen Spruch, nach unten ziehen zum Verabschieden"><img id="bimg" src="avatar/jamie.webp" alt="" draggable="false"><div class="bfx" aria-hidden="true"></div></div><div class="bhint">↓ zum Wegschicken runterziehen</div></div>
+<div class="buddy" id="buddy" aria-live="polite"><div class="bb" role="status"><span class="bt"></span></div><div class="bfig" id="bfig" role="button" tabindex="0" aria-label="Mini-Jamie: tippen für einen neuen Spruch, nach unten ziehen zum Verabschieden"><img id="bimg" src="avatar/jamie.webp" alt="" draggable="false"><div class="bfx" aria-hidden="true"></div></div></div>
 </main>
 
 <script>
@@ -641,12 +638,12 @@ function bFx(pose){$("buddy").querySelector(".bfx").innerHTML=pose==="herz"||pos
 function buddyDemo(){
   if(st.buddy===false){st.buddy=true;save();buddyShow();$("mBuddy").textContent="Mini-Jamie ausschalten";}
   (buddyDemo.ts||[]).forEach(clearTimeout);clearTimeout(buddyOpen.t);
-  const steps=[["hi","Hi! Ich bin Mini-Jamie 👋"],["lernen","Ich erinnere dich ans Lernen 📚"],["top","…und feier dich, wenn du’s geschafft hast! 🎉"],["herz","Ich liebe dich ❤️"],["base","Tipp mich an für neue Sprüche. Zum Wegschicken einfach runterziehen 👇"]];
+  const steps=[["hi","Hi! Ich bin Mini-Jamie 👋"],["lernen","Ich erinnere dich ans Lernen 📚"],["top","…und feier dich, wenn du’s geschafft hast! 🎉"],["herz","Ich liebe dich ❤️"],["base","Bis gleich beim Lernen! 😉"]];
   buddyDemo.ts=steps.map((x,i)=>setTimeout(()=>buddy(x[0],x[1],i===steps.length-1?9000:60000),i*3600));}
 function buddyShow(){$("buddy").classList.toggle("off",st.buddy===false);}
 function buddy(pose,text,ms=10000){
   if(st.buddy===false)return;const b=$("buddy");clearTimeout(buddy.t);clearTimeout(buddy.t2);
-  b.classList.remove("bye","drag");b.style.removeProperty("--dy");b.classList.toggle("hint",(st.bHint||0)<3);
+  b.classList.remove("bye","drag");b.style.removeProperty("--dy");
   b.querySelector(".bt").textContent=text;bPose(pose);bFx(pose);b.classList.add("up","talk");
   buddy.t=setTimeout(()=>buddyBye(),ms);}
 function buddyBye(){(buddyDemo.ts||[]).forEach(clearTimeout);const b=$("buddy");if(!b.classList.contains("up"))return;clearTimeout(buddy.t);
