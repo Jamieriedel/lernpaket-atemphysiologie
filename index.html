@@ -70,6 +70,7 @@ mark{background:linear-gradient(transparent 14%,var(--hl) 14%,var(--hl) 90%,tran
       <button id="mPrint">Lernzettel drucken</button>
       <button id="mCsv">Karten für Anki exportieren</button>
       <button id="mTheme">Hell / Dunkel wechseln</button>
+      <button id="mCall">Mini-Jamie rufen</button>
       <button id="mBuddy">Mini-Jamie ausschalten</button>
       <button id="mInstall">Als App auf den Homescreen</button>
       <hr><button class="danger" id="mReset">Lernfortschritt zurücksetzen</button>
@@ -287,29 +288,36 @@ dialog h3{margin:0 0 6px;font-size:20px}
 dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
 dialog textarea{width:100%;height:220px;font:13px/1.45 ui-monospace,monospace;border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
 dialog .dr{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
-.buddy{position:fixed;right:16px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 12px);z-index:40;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
-@media(max-width:640px){.buddy{right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px)}}
+.buddy{position:fixed;right:max(4px,env(safe-area-inset-right));bottom:0;width:min(230px,54vw);aspect-ratio:1;z-index:29;pointer-events:none}
+@media(min-width:641px){.buddy{right:28px;width:250px;z-index:40}}
 .buddy.off{display:none}
-.bav{position:relative;width:60px;height:60px;border-radius:50%;padding:0;overflow:hidden;border:2px solid var(--sf);background:#d9b89a;box-shadow:var(--sh);flex:none;pointer-events:auto;cursor:pointer;transition:width .35s cubic-bezier(.2,1.3,.4,1),height .35s cubic-bezier(.2,1.3,.4,1);animation:bbreath 4s ease-in-out infinite}
-.bav::after{content:"";position:absolute;right:3px;bottom:3px;width:11px;height:11px;border-radius:50%;background:var(--ok);border:2px solid var(--sf);opacity:0;transition:opacity .2s}
-.buddy.talk .bav{width:84px;height:84px}
-.buddy.talk .bav::after{opacity:1}
-.bav img{width:100%;height:100%;display:block;object-fit:cover}
-.bb{max-width:min(250px,62vw);background:var(--sf);color:var(--ink);border:1px solid var(--bd);border-radius:18px 18px 4px 18px;padding:10px 14px;font-weight:600;font-size:15px;line-height:1.35;box-shadow:var(--sh);margin-bottom:34px;text-align:left;opacity:0;transform:scale(.6) translateY(8px);transform-origin:right bottom;transition:opacity .25s,transform .4s cubic-bezier(.2,1.5,.4,1)}
-.buddy.talk .bb{opacity:1;transform:none;pointer-events:auto}
-.bfx{position:absolute;right:24px;bottom:70px;width:40px;height:10px;pointer-events:none}
-.bfx i{position:absolute;bottom:0;font-style:normal;font-size:18px;opacity:0;animation:bfloat 1.8s ease-out forwards}
-@keyframes bbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
-@keyframes bwave{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
-@keyframes bbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.08)}30%{transform:scale(1)}45%{transform:scale(1.05)}}
-@keyframes bhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
-@keyframes bfloat{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-70px) scale(1.1)}}
-@keyframes bin{from{opacity:.2;transform:scale(1.15)}}
-.buddy.talk .bav img{animation:bin .35s ease-out}
-.buddy.talk[data-pose=hi] .bav{animation:bwave .8s ease-in-out 3}
-.buddy.talk[data-pose=herz] .bav{animation:bbeat 1.1s ease-in-out infinite}
-.buddy.talk[data-pose=top] .bav{animation:bhop .55s ease-out 2}
-@media (prefers-reduced-motion:reduce){.bav,.bb,.bav img,.bfx i{animation:none!important;transition:opacity .2s!important}}
+.bfig{position:absolute;inset:0;transform:translateY(108%);transition:transform .6s cubic-bezier(.2,1.25,.4,1);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
+.buddy.up .bfig{transform:translateY(var(--dy,0px));pointer-events:auto}
+.buddy.drag .bfig{transition:none;cursor:grabbing}
+.bfig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 10px 22px rgba(70,40,15,.22))}
+[data-theme=dark] .bfig img{filter:drop-shadow(0 0 1.5px rgba(255,235,215,.55)) drop-shadow(0 10px 24px rgba(0,0,0,.55))}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bfig img{filter:drop-shadow(0 0 1.5px rgba(255,235,215,.55)) drop-shadow(0 10px 24px rgba(0,0,0,.55))}}
+.buddy.up .bfig img{animation:bsway 4.5s ease-in-out infinite}
+.bfig img.pop{animation:bpose .38s cubic-bezier(.2,1.6,.4,1)!important}
+.buddy.bye .bfig img,.buddy[data-pose=hi].up .bfig img.wave{animation:bwave .5s ease-in-out 3!important}
+.buddy[data-pose=herz].up .bfig img{animation:bbeat 1.2s ease-in-out infinite}
+.buddy[data-pose=top].up .bfig img.pop{animation:bhop .5s ease-out 2!important}
+.bb{position:absolute;right:70%;bottom:62%;width:max-content;max-width:min(230px,calc(100vw - 150px));background:var(--sf);color:var(--ink);border:1px solid var(--bd);border-radius:18px 18px 4px 18px;padding:10px 14px;font-weight:600;font-size:15px;line-height:1.35;box-shadow:var(--sh);text-align:left;opacity:0;transform:scale(.5) translate(20px,20px);transform-origin:right bottom;transition:opacity .2s,transform .4s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+.buddy.talk .bb{opacity:1;transform:none;pointer-events:auto;transition-delay:.25s}
+.buddy.drag .bb,.buddy.bye .bb{transition-delay:0s}
+.bhint{position:absolute;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 70px);translate:-50% 0;font-size:12px;font-weight:700;color:#fff;background:rgba(42,31,23,.72);padding:4px 10px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+@media(min-width:641px){.bhint{bottom:18px}}
+.buddy.hint.up:not(.drag):not(.bye) .bhint{opacity:1;animation:bnudge 1.6s ease-in-out infinite}
+.bfx{position:absolute;right:30%;top:8%;width:60px;height:10px;pointer-events:none}
+.bfx i{position:absolute;bottom:0;font-style:normal;font-size:20px;opacity:0;animation:bfloat 1.8s ease-out forwards}
+@keyframes bsway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg) translateY(-2px)}}
+@keyframes bpose{from{transform:scale(.92) translateY(6px)}}
+@keyframes bwave{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}70%{transform:rotate(5deg)}}
+@keyframes bbeat{0%,100%{transform:scale(1)}12%{transform:scale(1.045)}24%{transform:scale(1)}36%{transform:scale(1.03)}}
+@keyframes bhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+@keyframes bnudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes bfloat{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-80px) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.bfig,.bb{transition:opacity .2s!important}.bfig img,.bfx i,.bhint{animation:none!important}}
 @media print{.buddy{display:none!important}}
 .toast{position:fixed;left:50%;bottom:100px;translate:-50% 20px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
 .toast.show{opacity:1;translate:-50% 0}
@@ -324,7 +332,7 @@ dialog .dr{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wr
 <dialog id="zd" aria-label="Zettel"><button class="icon close" id="zdClose" aria-label="Schließen">✕</button><div id="zdB"></div></dialog>
 <dialog id="dlg"><h3 id="dT"></h3><p id="dP"></p><textarea id="dX" readonly aria-label="Exporttext"></textarea><div class="dr" id="dR"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
-<div class="buddy" id="buddy" role="status" aria-live="polite"><div class="bb"><span class="bt"></span></div><button class="bav" id="bav" aria-label="Mini-Jamie: Nachricht zeigen"><img src="avatar/jamie.webp" alt="Mini-Jamie" width="84" height="84" decoding="async"></button><div class="bfx" aria-hidden="true"></div></div>
+<div class="buddy" id="buddy" aria-live="polite"><div class="bb" role="status"><span class="bt"></span></div><div class="bfig" id="bfig" role="button" tabindex="0" aria-label="Mini-Jamie: tippen für einen neuen Spruch, nach unten ziehen zum Verabschieden"><img id="bimg" src="avatar/jamie.webp" alt="" draggable="false"><div class="bfx" aria-hidden="true"></div></div><div class="bhint">↓ zum Wegschicken runterziehen</div></div>
 </main>
 
 <script>
@@ -624,15 +632,34 @@ const days=n=>n===1?"1 Tag":n+" Tage";
 
 function applyTheme(){if(st.theme)document.documentElement.dataset.theme=st.theme;else delete document.documentElement.dataset.theme;}
 const BUDDY={base:"avatar/jamie.webp",hi:"avatar/hi.webp",top:"avatar/top.webp",herz:"avatar/herz.webp",lernen:"avatar/lernen.webp"};
-const TAPS=[["hi","Hi! 👋 Schön, dass du lernst."],["top","Du machst das richtig gut! 💪"],["herz","Ich liebe dich ❤️"],["lernen","Noch 5 Karten? Die schaffst du! 📚"],["top","Stolz auf dich! ✨"],["hi","Kaffeepause? Danach noch eine Runde ☕"]];
-function buddyShow(){const b=$("buddy");b.classList.toggle("off",st.buddy===false);}
-function buddy(pose,text,ms=6500){
-  if(st.buddy===false)return;const b=$("buddy");b.querySelector("img").src=BUDDY[pose];b.querySelector(".bt").textContent=text;b.dataset.pose=pose;
-  const fx=b.querySelector(".bfx");fx.innerHTML=pose==="herz"||pose==="top"?[0,1,2].map(i=>`<i style="left:${i*14}px;animation-delay:${.3+i*.35}s">${pose==="herz"?"❤️":"✨"}</i>`).join(""):"";
-  b.classList.remove("talk");void b.offsetWidth;b.classList.add("talk");clearTimeout(buddy.t);buddy.t=setTimeout(buddyHide,ms);}
-function buddyHide(){clearTimeout(buddy.t);const b=$("buddy");b.classList.remove("talk");setTimeout(()=>{if(!b.classList.contains("talk"))b.querySelector("img").src=BUDDY.base;},300);}
-function buddyTap(){const b=$("buddy");if(b.classList.contains("talk")){buddyHide();return;}
-  let k;do{k=Math.floor(Math.random()*TAPS.length);}while(k===buddyTap.last&&TAPS.length>1);buddyTap.last=k;buddy(...TAPS[k]);}
+Object.values(BUDDY).forEach(u=>{const i=new Image();i.src=u;});
+const TAPS=[["hi","Hi! 👋 Schön, dass du lernst."],["top","Du machst das richtig gut! 💪"],["herz","Ich liebe dich ❤️"],["lernen","Noch 5 Karten? Die schaffst du! 📚"],["top","Stolz auf dich! ✨"],["hi","Kaffeepause? Danach noch eine Runde ☕"],["lernen","Kurz wiederholen, dann sitzt das 😎"]];
+const BYE=["Bis später! 👋","Tschüss! 👋","Bis gleich! 👋","Ciao! 👋"];
+function bPose(pose){const b=$("buddy"),im=$("bimg");b.dataset.pose=pose;if(!im.src.endsWith(BUDDY[pose]))im.src=BUDDY[pose];im.classList.remove("pop","wave");void im.offsetWidth;im.classList.add("pop");if(pose==="hi")setTimeout(()=>{im.classList.remove("pop");void im.offsetWidth;im.classList.add("wave");},380);}
+function bFx(pose){$("buddy").querySelector(".bfx").innerHTML=pose==="herz"||pose==="top"?[0,1,2].map(i=>`<i style="left:${i*20}px;animation-delay:${.5+i*.35}s">${pose==="herz"?"❤️":"✨"}</i>`).join(""):"";}
+function buddyShow(){$("buddy").classList.toggle("off",st.buddy===false);}
+function buddy(pose,text,ms=10000){
+  if(st.buddy===false)return;const b=$("buddy");clearTimeout(buddy.t);clearTimeout(buddy.t2);
+  b.classList.remove("bye","drag");b.style.removeProperty("--dy");b.classList.toggle("hint",(st.bHint||0)<3);
+  b.querySelector(".bt").textContent=text;bPose(pose);bFx(pose);b.classList.add("up","talk");
+  buddy.t=setTimeout(()=>buddyBye(),ms);}
+function buddyBye(){const b=$("buddy");if(!b.classList.contains("up"))return;clearTimeout(buddy.t);
+  b.querySelector(".bt").textContent=BYE[Math.floor(Math.random()*BYE.length)];bPose("hi");b.classList.add("talk","bye");
+  buddy.t2=setTimeout(()=>{b.classList.remove("talk");b.style.removeProperty("--dy");b.classList.remove("up");setTimeout(()=>b.classList.remove("bye"),600);},1500);}
+function buddyHide(){const b=$("buddy");clearTimeout(buddy.t);clearTimeout(buddy.t2);b.classList.remove("up","talk","bye","drag");b.style.removeProperty("--dy");}
+function buddyTap(){let k;do{k=Math.floor(Math.random()*TAPS.length);}while(k===buddyTap.last&&TAPS.length>1);buddyTap.last=k;buddy(...TAPS[k]);}
+(()=>{const f=$("bfig"),b=$("buddy");let d=null;
+  f.addEventListener("pointerdown",e=>{if(!b.classList.contains("up")||b.classList.contains("bye"))return;d={y:e.clientY,t:Date.now(),dy:0,moved:false,id:e.pointerId};try{f.setPointerCapture(e.pointerId);}catch(_){}clearTimeout(buddy.t);});
+  f.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;let dy=e.clientY-d.y;if(Math.abs(dy)>6&&!d.moved){d.moved=true;b.classList.add("drag");}
+    if(!d.moved)return;dy=dy<0?dy*.2:dy;d.dy=dy;b.style.setProperty("--dy",dy+"px");if(dy>30&&!d.said){d.said=true;b.querySelector(".bt").textContent="Hey, nicht so schnell! 😄";bPose("hi");}});
+  const end=e=>{if(!d)return;const x=d;d=null;b.classList.remove("drag");
+    if(!x.moved){buddyTap();return;}
+    const v=x.dy/Math.max(1,Date.now()-x.t);
+    if(x.dy>60||v>.6){st.bHint=(st.bHint||0)+1;save();b.style.setProperty("--dy",x.dy+"px");buddyBye();}
+    else{b.style.removeProperty("--dy");buddy.t=setTimeout(()=>buddyBye(),6000);}};
+  f.addEventListener("pointerup",end);f.addEventListener("pointercancel",end);
+  f.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();buddyTap();}else if(e.key==="ArrowDown"||e.key==="Escape"){e.preventDefault();e.stopPropagation();buddyBye();}});
+})();
 function buddyOpen(){
   if(st.buddy===false||Date.now()-(st.bAt||0)<3600e3)return;
   const d=doneT(),t=today();let m=null;
@@ -777,7 +804,7 @@ document.addEventListener("click",e=>{
     case "more":startSess(plan().nw.slice(0,10),true);break;
     case "undo":undo();break;
     case "cover":st.cover=!st.cover;save();renderZ();break;
-    case "bav":buddyTap();break;
+    case "mCall":menu(false);if(st.buddy===false){st.buddy=true;save();buddyShow();$("mBuddy").textContent="Mini-Jamie ausschalten";}buddyTap();break;
     case "mBuddy":st.buddy=st.buddy===false;save();menu(false);buddyHide();buddyShow();$("mBuddy").textContent=st.buddy?"Mini-Jamie ausschalten":"Mini-Jamie einschalten";if(st.buddy)buddy("hi","Da bin ich wieder! 👋");else toast("Mini-Jamie ist aus");break;
     case "tabZ":st.view="z";save();render();break;
     case "tabK":st.view="k";save();render();break;
