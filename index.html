@@ -70,6 +70,7 @@ mark{background:linear-gradient(transparent 14%,var(--hl) 14%,var(--hl) 90%,tran
       <button id="mPrint">Lernzettel drucken</button>
       <button id="mCsv">Karten für Anki exportieren</button>
       <button id="mTheme">Hell / Dunkel wechseln</button>
+      <button id="mBuddy">Mini-Jamie ausschalten</button>
       <button id="mInstall">Als App auf den Homescreen</button>
       <hr><button class="danger" id="mReset">Lernfortschritt zurücksetzen</button>
     </div>
@@ -286,6 +287,26 @@ dialog h3{margin:0 0 6px;font-size:20px}
 dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
 dialog textarea{width:100%;height:220px;font:13px/1.45 ui-monospace,monospace;border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
 dialog .dr{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.buddy{position:fixed;right:16px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 12px);z-index:40;display:flex;align-items:flex-end;gap:8px;pointer-events:none;opacity:0;transform:translateY(24px) scale(.9);transform-origin:right bottom;transition:opacity .3s,transform .45s cubic-bezier(.2,1.4,.4,1)}
+@media(max-width:640px){.buddy{right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 66px)}}
+.buddy.show{opacity:1;transform:none;pointer-events:auto}
+.bav{position:relative;width:78px;height:78px;border-radius:50%;padding:0;overflow:hidden;border:3px solid var(--sf);background:#f3dcbf;box-shadow:var(--sh);flex:none;animation:bob 2.6s ease-in-out infinite}
+.bav img{width:100%;height:100%;display:block}
+.bb{max-width:min(250px,62vw);background:var(--sf);color:var(--ink);border:1px solid var(--bd);border-radius:18px 18px 4px 18px;padding:10px 14px;font-weight:600;font-size:15px;line-height:1.35;box-shadow:var(--sh);margin-bottom:30px;text-align:left}
+.buddy.show .bb{animation:bpop .45s .12s both cubic-bezier(.2,1.5,.4,1)}
+.bfx{position:absolute;right:20px;bottom:60px;width:40px;height:10px;pointer-events:none}
+.bfx i{position:absolute;bottom:0;font-style:normal;font-size:18px;opacity:0;animation:bfloat 1.8s ease-out forwards}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-2deg)}}
+@keyframes bpop{from{opacity:0;transform:scale(.6) translateY(8px)}}
+@keyframes bwave{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+@keyframes bbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.09)}30%{transform:scale(1)}45%{transform:scale(1.06)}}
+@keyframes bhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+@keyframes bfloat{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(-70px) scale(1.1)}}
+.buddy[data-pose=hi].show .bav img{animation:bwave .9s ease-in-out 3;transform-origin:50% 90%}
+.buddy[data-pose=herz].show .bav{animation:bbeat 1.1s ease-in-out infinite}
+.buddy[data-pose=top].show .bav{animation:bhop .55s ease-out 2,bob 2.6s 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.buddy,.bav,.bb,.bav img,.bfx i{animation:none!important;transition:opacity .2s!important}}
+@media print{.buddy{display:none!important}}
 .toast{position:fixed;left:50%;bottom:100px;translate:-50% 20px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
 .toast.show{opacity:1;translate:-50% 0}
 @media print{
@@ -299,6 +320,7 @@ dialog .dr{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wr
 <dialog id="zd" aria-label="Zettel"><button class="icon close" id="zdClose" aria-label="Schließen">✕</button><div id="zdB"></div></dialog>
 <dialog id="dlg"><h3 id="dT"></h3><p id="dP"></p><textarea id="dX" readonly aria-label="Exporttext"></textarea><div class="dr" id="dR"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
+<div class="buddy" id="buddy" role="status" aria-live="polite"><div class="bb"><span class="bt"></span></div><button class="bav" id="bav" aria-label="Mini-Jamie ausblenden"><img alt="Mini-Jamie" width="78" height="78" decoding="async"></button><div class="bfx" aria-hidden="true"></div></div>
 </main>
 
 <script>
@@ -561,7 +583,7 @@ truck:`<svg viewBox="0 0 400 215" role="img" aria-label="Skizze LKW-Modell: Lung
 
 /* Zustand: gleicher Schlüssel wie Version 1, alter Fortschritt bleibt erhalten */
 const KEY="atem-lernpaket-v1";
-let st={block:"k1",view:"o",topics:[],mode:"due",shuffle:true,prog:{},theme:"",goal:20,log:{},cover:false};
+let st={block:"k1",view:"o",topics:[],mode:"due",shuffle:true,prog:{},theme:"",goal:20,log:{},cover:false,buddy:true};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")st=Object.assign(st,s);}catch(e){}
 if(!st.prog||typeof st.prog!=="object")st.prog={};
 if(!st.log||typeof st.log!=="object")st.log={};
@@ -597,6 +619,27 @@ const ring=(v,g)=>{const r=42,C=2*Math.PI*r,f=Math.min(1,g?v/g:0);return `<div c
 const days=n=>n===1?"1 Tag":n+" Tage";
 
 function applyTheme(){if(st.theme)document.documentElement.dataset.theme=st.theme;else delete document.documentElement.dataset.theme;}
+const BUDDY={hi:"avatar/hi.webp",top:"avatar/top.webp",herz:"avatar/herz.webp",lernen:"avatar/lernen.webp"};
+function buddy(pose,text,ms=6000){
+  if(st.buddy===false)return;const b=$("buddy");b.querySelector("img").src=BUDDY[pose];b.querySelector(".bt").textContent=text;b.dataset.pose=pose;
+  const fx=b.querySelector(".bfx");fx.innerHTML=pose==="herz"||pose==="top"?[0,1,2].map(i=>`<i style="left:${i*14}px;animation-delay:${.3+i*.35}s">${pose==="herz"?"❤️":"✨"}</i>`).join(""):"";
+  b.classList.remove("show");void b.offsetWidth;b.classList.add("show");clearTimeout(buddy.t);buddy.t=setTimeout(()=>b.classList.remove("show"),ms);}
+function buddyHide(){clearTimeout(buddy.t);$("buddy").classList.remove("show");}
+function buddyOpen(){
+  if(st.buddy===false||Date.now()-(st.bAt||0)<3*3600e3)return;
+  const d=doneT(),t=today();let m=null;
+  if(d){if(st.blove!==t&&Math.random()<.35){st.blove=t;m=["herz","Ich liebe dich ❤️"];}}
+  else if(!Object.keys(st.prog).length)m=["hi","Hi! Schön, dass du da bist. Los geht’s? 👋"];
+  else if(st.log[dkey(1)])m=["hi","Hi! Heute schon gelernt? Deine Serie wartet 🔥"];
+  else m=["lernen","Hi, wird Zeit, mal wieder zu lernen 📚"];
+  if(!m)return;st.bAt=Date.now();save();setTimeout(()=>buddy(...m),900);}
+function buddyEnd(s){
+  if(s.bud)return;s.bud=1;const t=today();let m;
+  if(doneT()>=st.goal&&st.bgoal!==t){st.bgoal=t;m=["top","Tagesziel geschafft! Gut gemacht 🎉"];}
+  else if(st.blove!==t&&Math.random()<.3){st.blove=t;m=["herz","Ich liebe dich ❤️"];}
+  else if(s.ok>=s.cards.length*.7)m=["top","Gut gemacht! 💪"];
+  else m=["lernen","Dranbleiben, das wird! Die Falschen kommen morgen wieder."];
+  save();setTimeout(()=>buddy(...m),600);}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800);}
 
 function renderHero(){
@@ -665,7 +708,7 @@ function startSess(cards,raw){
 function renderSess(){
   document.body.classList.toggle("insess",st.view==="k");
   const s=sess;
-  if(s.i>=s.cards.length){const pl=plan(),sk=streak();
+  if(s.i>=s.cards.length){const pl=plan(),sk=streak();buddyEnd(s);
     $("vK").innerHTML=`<div class="setup done">${ring(doneT(),st.goal)}<h2 style="margin-top:10px">Session geschafft</h2><p><b>${s.ok} von ${s.cards.length}</b> gewusst. ${s.no?`${s.no} Karte${s.no>1?"n kommen":" kommt"} morgen wieder.`:"Alles gewusst. Stark!"}${sk?` · 🔥 ${days(sk)} in Folge`:""}</p><div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn sec" id="end">Zur Übersicht</button>${s.no?`<button class="btn sec" id="again">Falsche nochmal</button>`:""}${pl.nw.length?`<button class="btn pri" id="more">${Math.min(10,pl.nw.length)} neue Karten</button>`:""}</div></div>`;return;}
   const c=s.cards[s.i],t=TOPICS[c.z.topic];
   $("vK").innerHTML=`<div class="sess"><div class="shd"><button class="icon" id="end" aria-label="Session beenden">✕</button>${s.hist.length?`<button class="icon" id="undo" aria-label="Letzte Bewertung zurücknehmen" title="Rückgängig (Z)">↶</button>`:""}<div class="track"><i style="width:${s.i/s.cards.length*100}%"></i></div><span>${s.i+1} / ${s.cards.length}</span></div>
@@ -681,7 +724,7 @@ function rate(ok){
   const t=today();st.log[t]=(st.log[t]||0)+1;const lim=dkey(120);for(const k in st.log)if(+k<lim)delete st.log[k];save();
   try{navigator.vibrate&&navigator.vibrate(ok?12:[10,60,10]);}catch(e){}
   ok?s.ok++:s.no++;if(!ok)s.wrong.push(c);s.i++;s.shown=false;renderHero();renderSess();
-  if(st.log[t]===st.goal)toast("🎉 Tagesziel geschafft!");
+  if(st.log[t]===st.goal&&st.buddy===false)toast("🎉 Tagesziel geschafft!");
 }
 function undo(){
   const s=sess;if(!s||!s.hist.length)return;const h=s.hist.pop(),c=s.cards[s.i-1];
@@ -726,6 +769,8 @@ document.addEventListener("click",e=>{
     case "more":startSess(plan().nw.slice(0,10),true);break;
     case "undo":undo();break;
     case "cover":st.cover=!st.cover;save();renderZ();break;
+    case "bav":buddyHide();break;
+    case "mBuddy":st.buddy=st.buddy===false;save();menu(false);buddyHide();$("mBuddy").textContent=st.buddy?"Mini-Jamie ausschalten":"Mini-Jamie einschalten";if(st.buddy)buddy("hi","Da bin ich wieder! 👋");else toast("Mini-Jamie ist aus");break;
     case "tabZ":st.view="z";save();render();break;
     case "tabK":st.view="k";save();render();break;
     case "shuf":st.shuffle=!st.shuffle;save();b.setAttribute("aria-pressed",st.shuffle);break;
@@ -768,7 +813,7 @@ const endDrag=()=>{if(!drag)return;const d=drag;drag=null;if(!d.on)return;dragEn
   if(Math.abs(d.dx)>100){const ok=d.dx>0;d.c.style.transform=`translateX(${ok?130:-130}%) rotate(${ok?12:-12}deg)`;d.c.style.opacity="0";setTimeout(()=>rate(ok),190);}
   else{d.c.style.transform="";d.c.querySelectorAll(".stamp").forEach(x=>x.style.opacity=0);}};
 document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
-applyTheme();render();
+applyTheme();render();$("mBuddy").textContent=st.buddy===false?"Mini-Jamie einschalten":"Mini-Jamie ausschalten";buddyOpen();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 }
 </script>
