@@ -289,8 +289,8 @@ dialog h3{margin:0 0 6px;font-size:20px}
 dialog p{margin:0 0 12px;color:var(--mut);font-size:15px}
 dialog textarea{width:100%;height:220px;font:13px/1.45 ui-monospace,monospace;border:1px solid var(--bd);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink)}
 dialog .dr{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
-.buddy{position:fixed;right:max(4px,env(safe-area-inset-right));bottom:0;width:min(230px,54vw);aspect-ratio:1;z-index:29;pointer-events:none}
-@media(min-width:641px){.buddy{right:28px;width:250px;z-index:40}}
+.buddy{position:fixed;right:max(4px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 30px);width:min(230px,54vw);aspect-ratio:1;z-index:29;pointer-events:none}
+@media(min-width:641px){.buddy{right:28px;bottom:0;width:250px;z-index:40}}
 .buddy.off{display:none}
 .bfig{position:absolute;inset:0;transform:translateY(108%);transition:transform .6s cubic-bezier(.2,1.25,.4,1);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
 .buddy.up .bfig{transform:translateY(var(--dy,0px));pointer-events:auto}
@@ -300,9 +300,6 @@ dialog .dr{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wr
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bfig img{filter:drop-shadow(0 0 1.5px rgba(255,235,215,.55)) drop-shadow(0 10px 24px rgba(0,0,0,.55))}}
 .buddy.up .bfig img{animation:bsway 4.5s ease-in-out infinite}
 .bfig img.pop{animation:bpose .38s cubic-bezier(.2,1.6,.4,1)!important}
-.buddy.bye .bfig img,.buddy[data-pose=hi].up .bfig img.wave{animation:bwave .5s ease-in-out 3!important}
-.buddy[data-pose=herz].up .bfig img{animation:bbeat 1.2s ease-in-out infinite}
-.buddy[data-pose=top].up .bfig img.pop{animation:bhop .5s ease-out 2!important}
 .bb{position:absolute;right:70%;bottom:62%;width:max-content;max-width:min(230px,calc(100vw - 150px));background:var(--sf);color:var(--ink);border:1px solid var(--bd);border-radius:18px 18px 4px 18px;padding:10px 14px;font-weight:600;font-size:15px;line-height:1.35;box-shadow:var(--sh);text-align:left;opacity:0;transform:scale(.5) translate(20px,20px);transform-origin:right bottom;transition:opacity .2s,transform .4s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
 .buddy.talk .bb{opacity:1;transform:none;pointer-events:auto;transition-delay:.25s}
 .buddy.drag .bb,.buddy.bye .bb{transition-delay:0s}
@@ -630,16 +627,27 @@ const days=n=>n===1?"1 Tag":n+" Tage";
 
 function applyTheme(){if(st.theme)document.documentElement.dataset.theme=st.theme;else delete document.documentElement.dataset.theme;}
 const BUDDY={base:"avatar/jamie.webp",hi:"avatar/hi.webp",top:"avatar/top.webp",herz:"avatar/herz.webp",lernen:"avatar/lernen.webp"};
-Object.values(BUDDY).forEach(u=>{const i=new Image();i.src=u;});
-const TAPS=[["hi","Hi! 👋 Schön, dass du lernst."],["top","Du machst das richtig gut! 💪"],["herz","Ich liebe dich ❤️"],["lernen","Noch 5 Karten? Die schaffst du! 📚"],["top","Stolz auf dich! ✨"],["hi","Kaffeepause? Danach noch eine Runde ☕"],["lernen","Kurz wiederholen, dann sitzt das 😎"]];
+/* Animierte Clips (freigestellt, starten und enden im Grundporträt). Fallback: Standbild. */
+const CLIPS={wave:"avatar/clip-wave.webp",kiss:"avatar/clip-kiss.webp",heart:"avatar/clip-heart.webp",laugh:"avatar/clip-laugh.webp",proud:"avatar/clip-proud.webp"};
+const STILL={wave:"hi",kiss:"herz",heart:"herz",laugh:"base",proud:"top"};
+const BLOB={};
+function bPreload(){Object.values(BUDDY).forEach(u=>{const i=new Image();i.src=u;});
+  Object.entries(CLIPS).forEach(([k,u])=>fetch(u).then(r=>r.ok?r.blob():null).then(b=>{if(b&&b.size)BLOB[k]=b;}).catch(()=>{}));}
+const TAPS=[["wave","Hi! 👋 Schön, dass du lernst."],["proud","Du machst das richtig gut! 💪"],["heart","Ich liebe dich ❤️"],["kiss","Küsschen! 😘"],["laugh","Haha, du rockst das 😄"],["proud","Stolz auf dich! ✨"],["laugh","Kaffeepause? Danach noch eine Runde ☕"],["laugh","Kurz wiederholen, dann sitzt das 😎"]];
 const BYE=["Bis später! 👋","Tschüss! 👋","Bis gleich! 👋","Ciao! 👋"];
-function bPose(pose){const b=$("buddy"),im=$("bimg");b.dataset.pose=pose;if(!im.src.endsWith(BUDDY[pose]))im.src=BUDDY[pose];im.classList.remove("pop","wave");void im.offsetWidth;im.classList.add("pop");if(pose==="hi")setTimeout(()=>{im.classList.remove("pop");void im.offsetWidth;im.classList.add("wave");},380);}
-function bFx(pose){$("buddy").querySelector(".bfx").innerHTML=pose==="herz"||pose==="top"?[0,1,2].map(i=>`<i style="left:${i*20}px;animation-delay:${.5+i*.35}s">${pose==="herz"?"❤️":"✨"}</i>`).join(""):"";}
+function bPose(pose){const b=$("buddy"),im=$("bimg");b.dataset.pose=pose;
+  if(bPose.url){URL.revokeObjectURL(bPose.url);bPose.url=null;}
+  let src;
+  if(CLIPS[pose]){if(BLOB[pose]){src=bPose.url=URL.createObjectURL(BLOB[pose]);}else{src=BUDDY[STILL[pose]];}}
+  else src=BUDDY[pose]||BUDDY.base;
+  im.onerror=CLIPS[pose]?()=>{im.onerror=null;im.src=src.startsWith("blob:")?CLIPS[pose]:BUDDY[STILL[pose]];}:null;
+  im.src=src;im.classList.remove("pop");void im.offsetWidth;im.classList.add("pop");}
+function bFx(pose){const m={heart:"❤️",kiss:"💋",proud:"✨",top:"✨",herz:"❤️"}[pose];$("buddy").querySelector(".bfx").innerHTML=m?[0,1,2].map(i=>`<i style="left:${i*20}px;animation-delay:${.9+i*.35}s">${m}</i>`).join(""):"";}
 function buddyDemo(){
   if(st.buddy===false){st.buddy=true;save();buddyShow();$("mBuddy").textContent="Mini-Jamie ausschalten";}
   (buddyDemo.ts||[]).forEach(clearTimeout);clearTimeout(buddyOpen.t);
-  const steps=[["hi","Hi! Ich bin Mini-Jamie 👋"],["lernen","Ich erinnere dich ans Lernen 📚"],["top","…und feier dich, wenn du’s geschafft hast! 🎉"],["herz","Ich liebe dich ❤️"],["base","Bis gleich beim Lernen! 😉"]];
-  buddyDemo.ts=steps.map((x,i)=>setTimeout(()=>buddy(x[0],x[1],i===steps.length-1?9000:60000),i*3600));}
+  const steps=[["wave","Hi! Ich bin Mini-Jamie 👋"],["kiss","Küsschen für dich! 😘"],["heart","Ich liebe dich ❤️"],["laugh","Haha, das wird ein guter Tag 😄"],["proud","Und wenn du gelernt hast: stolz sein! ✨"],["base","Bis gleich beim Lernen! 😉"]];
+  buddyDemo.ts=steps.map((x,i)=>setTimeout(()=>buddy(x[0],x[1],i===steps.length-1?8000:60000),i*4200));}
 function buddyShow(){$("buddy").classList.toggle("off",st.buddy===false);}
 function buddy(pose,text,ms=10000){
   if(st.buddy===false)return;const b=$("buddy");clearTimeout(buddy.t);clearTimeout(buddy.t2);
@@ -647,14 +655,14 @@ function buddy(pose,text,ms=10000){
   b.querySelector(".bt").textContent=text;bPose(pose);bFx(pose);b.classList.add("up","talk");
   buddy.t=setTimeout(()=>buddyBye(),ms);}
 function buddyBye(){(buddyDemo.ts||[]).forEach(clearTimeout);const b=$("buddy");if(!b.classList.contains("up"))return;clearTimeout(buddy.t);
-  b.querySelector(".bt").textContent=BYE[Math.floor(Math.random()*BYE.length)];bPose("hi");b.classList.add("talk","bye");
-  buddy.t2=setTimeout(()=>{b.classList.remove("talk");b.style.removeProperty("--dy");b.classList.remove("up");setTimeout(()=>b.classList.remove("bye"),600);},1500);}
+  b.querySelector(".bt").textContent=BYE[Math.floor(Math.random()*BYE.length)];bPose("wave");bFx("");b.classList.add("talk","bye");
+  buddy.t2=setTimeout(()=>{b.classList.remove("talk");b.style.removeProperty("--dy");b.classList.remove("up");setTimeout(()=>b.classList.remove("bye"),600);},2300);}
 function buddyHide(){(buddyDemo.ts||[]).forEach(clearTimeout);const b=$("buddy");clearTimeout(buddy.t);clearTimeout(buddy.t2);b.classList.remove("up","talk","bye","drag");b.style.removeProperty("--dy");}
 function buddyTap(){let k;do{k=Math.floor(Math.random()*TAPS.length);}while(k===buddyTap.last&&TAPS.length>1);buddyTap.last=k;buddy(...TAPS[k]);}
 (()=>{const f=$("bfig"),b=$("buddy");let d=null;
   f.addEventListener("pointerdown",e=>{if(!b.classList.contains("up")||b.classList.contains("bye"))return;d={y:e.clientY,t:Date.now(),dy:0,moved:false,id:e.pointerId};try{f.setPointerCapture(e.pointerId);}catch(_){}clearTimeout(buddy.t);});
   f.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id)return;let dy=e.clientY-d.y;if(Math.abs(dy)>6&&!d.moved){d.moved=true;b.classList.add("drag");}
-    if(!d.moved)return;dy=dy<0?dy*.2:dy;d.dy=dy;b.style.setProperty("--dy",dy+"px");if(dy>30&&!d.said){d.said=true;b.querySelector(".bt").textContent="Hey, nicht so schnell! 😄";bPose("hi");}});
+    if(!d.moved)return;dy=dy<0?dy*.2:dy;d.dy=dy;b.style.setProperty("--dy",dy+"px");if(dy>30&&!d.said){d.said=true;b.querySelector(".bt").textContent="Hey, nicht so schnell! 😄";bPose("laugh");}});
   const end=e=>{if(!d)return;const x=d;d=null;b.classList.remove("drag");
     if(!x.moved){buddyTap();return;}
     const v=x.dy/Math.max(1,Date.now()-x.t);
@@ -666,17 +674,17 @@ function buddyTap(){let k;do{k=Math.floor(Math.random()*TAPS.length);}while(k===
 function buddyOpen(){
   if(st.buddy===false||Date.now()-(st.bAt||0)<3600e3)return;
   const d=doneT(),t=today();let m=null;
-  if(d){if(st.blove!==t&&Math.random()<.35){st.blove=t;m=["herz","Ich liebe dich ❤️"];}}
-  else if(!Object.keys(st.prog).length)m=["hi","Hi! Schön, dass du da bist. Los geht’s? 👋"];
-  else if(st.log[dkey(1)])m=["hi","Hi! Heute schon gelernt? Deine Serie wartet 🔥"];
-  else m=["lernen","Hi, wird Zeit, mal wieder zu lernen 📚"];
+  if(d){if(st.blove!==t&&Math.random()<.35){st.blove=t;m=[Math.random()<.5?"kiss":"heart","Ich liebe dich ❤️"];}}
+  else if(!Object.keys(st.prog).length)m=["wave","Hi! Schön, dass du da bist. Los geht’s? 👋"];
+  else if(st.log[dkey(1)])m=["wave","Hi! Heute schon gelernt? Deine Serie wartet 🔥"];
+  else m=["wave","Hi, wird Zeit, mal wieder zu lernen 📚"];
   if(!m)return;st.bAt=Date.now();save();buddyOpen.t=setTimeout(()=>buddy(...m),900);}
 function buddyEnd(s){
   if(s.bud)return;s.bud=1;const t=today();let m;
-  if(doneT()>=st.goal&&st.bgoal!==t){st.bgoal=t;m=["top","Tagesziel geschafft! Gut gemacht 🎉"];}
-  else if(st.blove!==t&&Math.random()<.3){st.blove=t;m=["herz","Ich liebe dich ❤️"];}
-  else if(s.ok>=s.cards.length*.7)m=["top","Gut gemacht! 💪"];
-  else m=["lernen","Dranbleiben, das wird! Die Falschen kommen morgen wieder."];
+  if(doneT()>=st.goal&&st.bgoal!==t){st.bgoal=t;m=["proud","Tagesziel geschafft! Kannst stolz auf dich sein ✨"];}
+  else if(st.blove!==t&&Math.random()<.3){st.blove=t;m=[Math.random()<.5?"kiss":"heart","Ich liebe dich ❤️"];}
+  else if(s.ok>=s.cards.length*.7)m=["proud","Gut gemacht! 💪"];
+  else m=["laugh","Dranbleiben, das wird! Die Falschen kommen morgen wieder."];
   save();setTimeout(()=>buddy(...m),600);}
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800);}
 
@@ -852,7 +860,7 @@ const endDrag=()=>{if(!drag)return;const d=drag;drag=null;if(!d.on)return;dragEn
   if(Math.abs(d.dx)>100){const ok=d.dx>0;d.c.style.transform=`translateX(${ok?130:-130}%) rotate(${ok?12:-12}deg)`;d.c.style.opacity="0";setTimeout(()=>rate(ok),190);}
   else{d.c.style.transform="";d.c.querySelectorAll(".stamp").forEach(x=>x.style.opacity=0);}};
 document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
-applyTheme();render();$("mBuddy").textContent=st.buddy===false?"Mini-Jamie einschalten":"Mini-Jamie ausschalten";buddyShow();if(location.hash==="#demo")setTimeout(buddyDemo,600);else buddyOpen();
+applyTheme();render();$("mBuddy").textContent=st.buddy===false?"Mini-Jamie einschalten":"Mini-Jamie ausschalten";bPreload();buddyShow();if(location.hash==="#demo")setTimeout(buddyDemo,600);else buddyOpen();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 }
 </script>
