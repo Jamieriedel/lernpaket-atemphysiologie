@@ -71,6 +71,7 @@ mark{background:linear-gradient(transparent 14%,var(--hl) 14%,var(--hl) 90%,tran
       <button id="mCsv">Karten für Anki exportieren</button>
       <button id="mTheme">Hell / Dunkel wechseln</button>
       <button id="mCall">Mini-Jamie rufen</button>
+      <button id="mDemo">Mini-Jamie vorführen</button>
       <button id="mBuddy">Mini-Jamie ausschalten</button>
       <button id="mInstall">Als App auf den Homescreen</button>
       <hr><button class="danger" id="mReset">Lernfortschritt zurücksetzen</button>
@@ -637,16 +638,21 @@ const TAPS=[["hi","Hi! 👋 Schön, dass du lernst."],["top","Du machst das rich
 const BYE=["Bis später! 👋","Tschüss! 👋","Bis gleich! 👋","Ciao! 👋"];
 function bPose(pose){const b=$("buddy"),im=$("bimg");b.dataset.pose=pose;if(!im.src.endsWith(BUDDY[pose]))im.src=BUDDY[pose];im.classList.remove("pop","wave");void im.offsetWidth;im.classList.add("pop");if(pose==="hi")setTimeout(()=>{im.classList.remove("pop");void im.offsetWidth;im.classList.add("wave");},380);}
 function bFx(pose){$("buddy").querySelector(".bfx").innerHTML=pose==="herz"||pose==="top"?[0,1,2].map(i=>`<i style="left:${i*20}px;animation-delay:${.5+i*.35}s">${pose==="herz"?"❤️":"✨"}</i>`).join(""):"";}
+function buddyDemo(){
+  if(st.buddy===false){st.buddy=true;save();buddyShow();$("mBuddy").textContent="Mini-Jamie ausschalten";}
+  (buddyDemo.ts||[]).forEach(clearTimeout);clearTimeout(buddyOpen.t);
+  const steps=[["hi","Hi! Ich bin Mini-Jamie 👋"],["lernen","Ich erinnere dich ans Lernen 📚"],["top","…und feier dich, wenn du’s geschafft hast! 🎉"],["herz","Ich liebe dich ❤️"],["base","Tipp mich an für neue Sprüche. Zum Wegschicken einfach runterziehen 👇"]];
+  buddyDemo.ts=steps.map((x,i)=>setTimeout(()=>buddy(x[0],x[1],i===steps.length-1?9000:60000),i*3600));}
 function buddyShow(){$("buddy").classList.toggle("off",st.buddy===false);}
 function buddy(pose,text,ms=10000){
   if(st.buddy===false)return;const b=$("buddy");clearTimeout(buddy.t);clearTimeout(buddy.t2);
   b.classList.remove("bye","drag");b.style.removeProperty("--dy");b.classList.toggle("hint",(st.bHint||0)<3);
   b.querySelector(".bt").textContent=text;bPose(pose);bFx(pose);b.classList.add("up","talk");
   buddy.t=setTimeout(()=>buddyBye(),ms);}
-function buddyBye(){const b=$("buddy");if(!b.classList.contains("up"))return;clearTimeout(buddy.t);
+function buddyBye(){(buddyDemo.ts||[]).forEach(clearTimeout);const b=$("buddy");if(!b.classList.contains("up"))return;clearTimeout(buddy.t);
   b.querySelector(".bt").textContent=BYE[Math.floor(Math.random()*BYE.length)];bPose("hi");b.classList.add("talk","bye");
   buddy.t2=setTimeout(()=>{b.classList.remove("talk");b.style.removeProperty("--dy");b.classList.remove("up");setTimeout(()=>b.classList.remove("bye"),600);},1500);}
-function buddyHide(){const b=$("buddy");clearTimeout(buddy.t);clearTimeout(buddy.t2);b.classList.remove("up","talk","bye","drag");b.style.removeProperty("--dy");}
+function buddyHide(){(buddyDemo.ts||[]).forEach(clearTimeout);const b=$("buddy");clearTimeout(buddy.t);clearTimeout(buddy.t2);b.classList.remove("up","talk","bye","drag");b.style.removeProperty("--dy");}
 function buddyTap(){let k;do{k=Math.floor(Math.random()*TAPS.length);}while(k===buddyTap.last&&TAPS.length>1);buddyTap.last=k;buddy(...TAPS[k]);}
 (()=>{const f=$("bfig"),b=$("buddy");let d=null;
   f.addEventListener("pointerdown",e=>{if(!b.classList.contains("up")||b.classList.contains("bye"))return;d={y:e.clientY,t:Date.now(),dy:0,moved:false,id:e.pointerId};try{f.setPointerCapture(e.pointerId);}catch(_){}clearTimeout(buddy.t);});
@@ -667,7 +673,7 @@ function buddyOpen(){
   else if(!Object.keys(st.prog).length)m=["hi","Hi! Schön, dass du da bist. Los geht’s? 👋"];
   else if(st.log[dkey(1)])m=["hi","Hi! Heute schon gelernt? Deine Serie wartet 🔥"];
   else m=["lernen","Hi, wird Zeit, mal wieder zu lernen 📚"];
-  if(!m)return;st.bAt=Date.now();save();setTimeout(()=>buddy(...m),900);}
+  if(!m)return;st.bAt=Date.now();save();buddyOpen.t=setTimeout(()=>buddy(...m),900);}
 function buddyEnd(s){
   if(s.bud)return;s.bud=1;const t=today();let m;
   if(doneT()>=st.goal&&st.bgoal!==t){st.bgoal=t;m=["top","Tagesziel geschafft! Gut gemacht 🎉"];}
@@ -804,6 +810,7 @@ document.addEventListener("click",e=>{
     case "more":startSess(plan().nw.slice(0,10),true);break;
     case "undo":undo();break;
     case "cover":st.cover=!st.cover;save();renderZ();break;
+    case "mDemo":menu(false);buddyDemo();break;
     case "mCall":menu(false);if(st.buddy===false){st.buddy=true;save();buddyShow();$("mBuddy").textContent="Mini-Jamie ausschalten";}buddyTap();break;
     case "mBuddy":st.buddy=st.buddy===false;save();menu(false);buddyHide();buddyShow();$("mBuddy").textContent=st.buddy?"Mini-Jamie ausschalten":"Mini-Jamie einschalten";if(st.buddy)buddy("hi","Da bin ich wieder! 👋");else toast("Mini-Jamie ist aus");break;
     case "tabZ":st.view="z";save();render();break;
@@ -848,7 +855,7 @@ const endDrag=()=>{if(!drag)return;const d=drag;drag=null;if(!d.on)return;dragEn
   if(Math.abs(d.dx)>100){const ok=d.dx>0;d.c.style.transform=`translateX(${ok?130:-130}%) rotate(${ok?12:-12}deg)`;d.c.style.opacity="0";setTimeout(()=>rate(ok),190);}
   else{d.c.style.transform="";d.c.querySelectorAll(".stamp").forEach(x=>x.style.opacity=0);}};
 document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
-applyTheme();render();$("mBuddy").textContent=st.buddy===false?"Mini-Jamie einschalten":"Mini-Jamie ausschalten";buddyShow();buddyOpen();
+applyTheme();render();$("mBuddy").textContent=st.buddy===false?"Mini-Jamie einschalten":"Mini-Jamie ausschalten";buddyShow();if(location.hash==="#demo")setTimeout(buddyDemo,600);else buddyOpen();
 if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname)){navigator.serviceWorker.register("sw.js").catch(()=>{});}
 }
 </script>
