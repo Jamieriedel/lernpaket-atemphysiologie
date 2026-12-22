@@ -33,7 +33,7 @@ Eine einzige Datei ohne Build-Schritt. Inhalte stehen als Daten im Skript:
 - `PARTS`: Teile A, B, C … (ein Teil pro Foliensatz oder Seminartag)
 - `CHAP`: Kapitel mit `ids` (Reihenfolge = Lernpfad), `src` (Quellen) und `goals` (Lernziele)
 - `SK`: Skizzen als Inline-SVG im Heft-Stil
-- Mini-Jamie: animierter Avatar mit Sprechblasen, Bilder in `avatar/` (aus Higgsfield, Soul „Jamie“). Logik in `buddy()`, `buddyOpen()`, `buddyEnd()`. Lässt sich im Menü ausschalten.
+- Mini-Jamie: animierter Avatar mit Sprechblasen, Bilder in `avatar/` (aus Higgsfield, fotorealistischer Stil nach Jamies Fotos). Immer sichtbar als Rundbild unten rechts; spricht bei Ereignissen und auf Tippen. Logik in `buddy()`, `buddyTap()`, `buddyOpen()`, `buddyEnd()`. Lässt sich im Menü ausschalten.
 - Lernstand liegt im `localStorage` unter `atem-lernpaket-v1`. Den Schlüssel nie ändern, sonst ist Jamies Fortschritt weg. Karten-IDs bestehender Karten nie umbenennen.
 
 ## Ablauf bei einem neuen Schulungstag
@@ -43,7 +43,7 @@ Eine einzige Datei ohne Build-Schritt. Inhalte stehen als Daten im Skript:
 4. Zettel und Karten als JSON schreiben und einfügen:
    `python3 tools/insert.py neu.json`   (Format steht oben in `tools/insert.py`)
 5. Prüfen: `node tools/check.js` muss „no problems“ melden. Dazu die Seite im Browser testen (Playwright, keine Fehler in der Konsole).
-6. In `sw.js` die `VERSION` hochzählen (aktuell `atem-v7`), sonst sehen Handys die alte Version.
+6. In `sw.js` die `VERSION` hochzählen (aktuell `atem-v8`), sonst sehen Handys die alte Version.
 7. Commit und `git push origin main`. Die Live-Seite ist nach ca. 1 Minute aktuell.
 8. Claude-Kopie (Artifact oben) mit der neuen `index.html` aktualisieren.
 9. Jamie kurz berichten: was neu ist, Hörfehler, medizinische Unsicherheiten, was nicht geprüft wurde. Prüfen der neuen Zettel anbieten.
