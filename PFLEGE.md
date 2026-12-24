@@ -44,7 +44,7 @@ Eine einzige Datei ohne Build-Schritt. Inhalte stehen als Daten im Skript:
 4. Zettel und Karten als JSON schreiben und einfügen:
    `python3 tools/insert.py neu.json`   (Format steht oben in `tools/insert.py`)
 5. Prüfen: `node tools/check.js` muss „no problems“ melden. Dazu die Seite im Browser testen (Playwright, keine Fehler in der Konsole).
-6. In `sw.js` die `VERSION` hochzählen (aktuell `atem-v12`), sonst sehen Handys die alte Version.
+6. In `sw.js` die `VERSION` hochzählen (aktuell `atem-v13`), sonst sehen Handys die alte Version.
 7. Commit und `git push origin main`. Die Live-Seite ist nach ca. 1 Minute aktuell.
 8. Claude-Kopie (Artifact oben) mit der neuen `index.html` aktualisieren.
 9. Jamie kurz berichten: was neu ist, Hörfehler, medizinische Unsicherheiten, was nicht geprüft wurde. Prüfen der neuen Zettel anbieten.

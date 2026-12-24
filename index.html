@@ -292,8 +292,8 @@ dialog .dr{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wr
 .buddy{position:fixed;right:max(4px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 30px);width:min(230px,54vw);aspect-ratio:1;z-index:29;pointer-events:none}
 @media(min-width:641px){.buddy{right:28px;bottom:0;width:250px;z-index:40}}
 .buddy.off{display:none}
-.bfig{position:absolute;inset:0;transform:translateY(108%);transition:transform .6s cubic-bezier(.2,1.25,.4,1);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
-.buddy.up .bfig{transform:translateY(var(--dy,0px));pointer-events:auto}
+.bfig{position:absolute;inset:0;transform:translateY(calc(100% + 160px));visibility:hidden;transition:transform .6s cubic-bezier(.2,1.25,.4,1),visibility 0s .6s;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
+.buddy.up .bfig{transform:translateY(var(--dy,0px));pointer-events:auto;visibility:visible;transition:transform .6s cubic-bezier(.2,1.25,.4,1),visibility 0s}
 .buddy.drag .bfig{transition:none;cursor:grabbing}
 .bfig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 10px 22px rgba(70,40,15,.22))}
 [data-theme=dark] .bfig img{filter:drop-shadow(0 0 1.5px rgba(255,235,215,.55)) drop-shadow(0 10px 24px rgba(0,0,0,.55))}
